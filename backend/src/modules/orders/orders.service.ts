@@ -2,7 +2,7 @@ import {
   BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Address, OrderStatus } from '@shagun/shared';
-import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { SessionUser } from '../../common/access.js';
 import { APP_CONFIG } from '../../config/config.module.js';
 import type { AppConfig } from '../../config/load-config.js';
@@ -49,6 +49,14 @@ export class OrdersService {
         .where(and(eq(orders.userId, user.id), eq(orders.idempotencyKey, input.idempotencyKey)));
       if (existing) return existing.id;
 
+      // A new checkout replaces an unfinished one, so its held stock is free again.
+      const unfinished = await tx.select({ id: orders.id }).from(orders)
+        .where(and(eq(orders.userId, user.id), eq(orders.status, 'pending_payment'))).for('update');
+      for (const old of unfinished) {
+        await this.inventory.release(tx, old.id);
+        await tx.update(orders).set({ status: 'expired' }).where(eq(orders.id, old.id));
+      }
+
       const lines = await this.cart.lines(user.id, tx);
       const view = await this.cart.view(lines, tx);
       if (!view.items.length) throw new BadRequestException('Your cart is empty');
@@ -70,7 +78,7 @@ export class OrdersService {
       })));
       try {
         if (cod) await this.inventory.take(tx, lines, 'Online sale', order!.id);
-        else await this.inventory.hold(tx, order!.id, lines);
+        else await this.inventory.hold(tx, order!.id, user.id, lines);
       } catch (error) {
         if (!(error instanceof OutOfStockError)) throw error;
         const item = view.items.find((i) => i.variantId === error.variantId)!;
@@ -93,7 +101,8 @@ export class OrdersService {
     if (!order || order.status !== 'pending_payment' || order.gatewayOrderId) return;
     try {
       const gatewayOrderId = await this.gateway.createOrder(order.total, order.id);
-      await this.db.update(orders).set({ gatewayOrderId }).where(eq(orders.id, id));
+      // Only the first gateway order is kept, so a payment always matches what the page shows.
+      await this.db.update(orders).set({ gatewayOrderId }).where(and(eq(orders.id, id), isNull(orders.gatewayOrderId)));
     } catch (error) {
       this.logger.warn(`Payment gateway unavailable: ${(error as Error).message}`);
       await this.fail(id);
@@ -174,7 +183,9 @@ export class OrdersService {
   }
 
   async sendRefunds() {
-    const due = await this.db.select({ id: orders.id }).from(orders).where(eq(orders.paymentStatus, 'refund_pending')).limit(20);
+    // Fewest failures first, so a stuck refund never blocks the others.
+    const due = await this.db.select({ id: orders.id }).from(orders).where(eq(orders.paymentStatus, 'refund_pending'))
+      .orderBy(asc(orders.refundAttempts), asc(orders.createdAt)).limit(20);
     for (const { id } of due) {
       try {
         await this.withOrder(id, async (tx, order) => {
@@ -185,8 +196,16 @@ export class OrdersService {
         });
       } catch (error) {
         this.logger.warn(`Refund failed, will retry: ${(error as Error).message}`);
+        await this.db.update(orders).set({ refundAttempts: sql`${orders.refundAttempts} + 1` }).where(eq(orders.id, id));
       }
     }
+  }
+
+  /** The gateway reference of the customer's own order, whatever its status: money can arrive late. */
+  async gatewayOrderFor(user: SessionUser, id: string) {
+    await this.get(user, id);
+    const [order] = await this.db.select({ ref: orders.gatewayOrderId }).from(orders).where(eq(orders.id, id));
+    return order?.ref ?? null;
   }
 
   /** `customerId` limits the action to that customer's own order; the owner passes null. */

@@ -48,4 +48,16 @@ describe('catalog and stock', () => {
     await t.agent().get(reply.body.url).expect(200);
     await owner.post('/api/v1/owner/uploads').attach('file', Buffer.from('<script>'), 'b.png').expect(400);
   });
+
+  it('explains a barcode clash, and lets two barcodes be swapped', async () => {
+    const body = (a: string, b: string) => ({
+      name: 'Tint', brand: 'G', category: 'Lips',
+      variants: [{ label: 'A', mrp: 100, price: 100, barcode: a }, { label: 'B', mrp: 100, price: 100, barcode: b }],
+    });
+    const made = (await owner.post('/api/v1/owner/products').send(body('111', '222')).expect(201)).body;
+    await owner.post('/api/v1/owner/products').send(body('111', '333')).expect(409);
+    const swapped = body('222', '111');
+    swapped.variants = swapped.variants.map((v, i) => ({ ...v, id: made.variants[i].id }));
+    await owner.put(`/api/v1/owner/products/${made.id}`).send(swapped).expect(200);
+  });
 });

@@ -15,6 +15,13 @@
       "when": 1798742411134,
       "tag": "0001_application_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798743930093,
+      "tag": "0002_holder_and_refund_attempts",
+      "breakpoints": true
     }
   ]
 }

@@ -29,7 +29,13 @@ export class AccessGuard implements CanActivate {
     if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !this.ownOrigin(origin)) {
       throw new ForbiddenException('Request from another website refused');
     }
-    if (has('limited') && this.config.nodeEnv !== 'test') this.limit(`${request.ip} ${request.path}`);
+    if (has('limited') && this.config.rateLimit) {
+      // Keyed by the handler, not the typed address. The email limit holds even if the client address is faked.
+      const action = context.getHandler().name;
+      const email = String((request.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase();
+      if (email) this.limit(`${action} email ${email}`, 10);
+      this.limit(`${action} ip ${request.ip}`, 30);
+    }
 
     const token = sessionToken(request);
     request.user = token ? await this.identity.sessionUser(token) : null;
@@ -44,13 +50,13 @@ export class AccessGuard implements CanActivate {
     return this.config.nodeEnv !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
   }
 
-  private limit(key: string) {
+  private limit(key: string, most: number) {
     const now = Date.now();
     const entry = this.attempts.get(key);
     if (!entry || entry.resets < now) {
       if (this.attempts.size > 10_000) this.attempts.clear();
       this.attempts.set(key, { count: 1, resets: now + 15 * 60_000 });
-    } else if (++entry.count > 30) {
+    } else if (++entry.count > most) {
       throw new HttpException('Too many attempts. Please try again in a few minutes.', 429);
     }
   }

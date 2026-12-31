@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Field, Notice } from '../../components/ui';
+import { safeNext } from '../../features/session/safe-next';
 import { useStore } from '../../features/session/store';
 import type { User } from '../../features/types';
 import { api, ApiError, errorText } from '../../lib/api';
@@ -15,8 +16,7 @@ function SignIn() {
   const { signedIn } = useStore();
   const router = useRouter();
   const asked = useSearchParams().get('next');
-  // Only ever go to a page on this website.
-  const next = asked && /^\/(?![/\\])/.test(asked) ? asked : '/';
+  const next = safeNext(asked);
   const [step, setStep] = useState<Step>('signin');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<{ text: string; tone: 'good' | 'bad' } | null>(null);

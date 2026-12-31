@@ -77,6 +77,7 @@ export const stockLevels = pgTable('stock_levels', {
 export const stockHolds = pgTable('stock_holds', {
   id: id(),
   orderId: uuid('order_id').notNull(),
+  holderId: uuid('holder_id').notNull(),
   variantId: uuid('variant_id').notNull().references(() => variants.id),
   qty: integer('qty').notNull(),
   status: text('status', { enum: ['held', 'sold', 'released'] }).notNull().default('held'),
@@ -116,6 +117,7 @@ export const orders = pgTable('orders', {
   gatewayOrderId: text('gateway_order_id').unique(),
   gatewayPaymentId: text('gateway_payment_id'),
   trackingUrl: text('tracking_url'),
+  refundAttempts: integer('refund_attempts').notNull().default(0),
   expiresAt: at('expires_at'),
   createdAt: createdAt(),
 }, (t) => [unique('orders_idempotency').on(t.userId, t.idempotencyKey), index('orders_status_idx').on(t.status)]);

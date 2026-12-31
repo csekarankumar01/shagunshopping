@@ -2,7 +2,7 @@
 
 **Tables:** `orders`, `order_items`. **Endpoints:** `/orders`, `/owner/orders`, `/payments/{verify,webhook,test/:id}`.
 
-- One idempotency key per checkout, so a double click places one order.
+- One idempotency key per checkout, so a double click places one order. A new checkout replaces an unfinished one and frees its held stock.
 - Every change to an order locks its row first.
 - Online orders hold stock for 10 minutes. Before releasing an unpaid order, the gateway is asked whether it was paid.
 - Payment for an expired order is accepted if stock is still free, otherwise refunded. Payment for a cancelled order is refunded.

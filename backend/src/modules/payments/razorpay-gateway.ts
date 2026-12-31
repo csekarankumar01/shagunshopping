@@ -41,6 +41,9 @@ export class RazorpayGateway implements PaymentGateway {
   }
 
   async refund(paymentId: string, amount: number) {
+    // A refund can succeed and its reply be lost, so look before refunding again.
+    const payment = await this.call<{ amount_refunded?: number }>(`/payments/${paymentId}`);
+    if ((payment.amount_refunded ?? 0) >= amount) return;
     await this.call(`/payments/${paymentId}/refund`, { amount });
   }
 

@@ -26,14 +26,11 @@ export class PaymentsController {
     @CurrentUser() user: SessionUser,
     @ValidBody(verifySchema) body: { orderId: string; gatewayPaymentId: string; signature: string },
   ) {
-    const order = await this.orders.get(user, body.orderId);
-    const gatewayOrderId = order.payment?.gatewayOrderId;
-    if (gatewayOrderId) {
-      if (!this.gateway.verifyCheckout(gatewayOrderId, body.gatewayPaymentId, body.signature)) {
-        throw new BadRequestException('Payment could not be verified');
-      }
-      await this.orders.markPaid(order.id, body.gatewayPaymentId);
+    const gatewayOrderId = await this.orders.gatewayOrderFor(user, body.orderId);
+    if (!gatewayOrderId || !this.gateway.verifyCheckout(gatewayOrderId, body.gatewayPaymentId, body.signature)) {
+      throw new BadRequestException('Payment could not be verified');
     }
+    await this.orders.markPaid(body.orderId, body.gatewayPaymentId);
     return this.orders.get(user, body.orderId);
   }
 

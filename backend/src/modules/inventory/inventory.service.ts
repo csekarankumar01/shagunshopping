@@ -49,10 +49,10 @@ export class InventoryService {
     }
   }
 
-  async hold(tx: Tx, orderId: string, lines: Line[]) {
+  async hold(tx: Tx, orderId: string, holderId: string, lines: Line[]) {
     for (const line of this.sorted(lines)) {
       await this.claim(tx, line, 'held');
-      await tx.insert(stockHolds).values({ orderId, variantId: line.variantId, qty: line.qty });
+      await tx.insert(stockHolds).values({ orderId, holderId, variantId: line.variantId, qty: line.qty });
     }
   }
 
@@ -95,10 +95,17 @@ export class InventoryService {
     });
   }
 
-  async levels(variantIds: string[], tx: Tx = this.database.db) {
+  /** `holderId`'s own holds count as available to them: a new checkout replaces the earlier one. */
+  async levels(variantIds: string[], tx: Tx = this.database.db, holderId?: string) {
     const rows = variantIds.length
       ? await tx.select().from(stockLevels).where(inArray(stockLevels.variantId, variantIds))
       : [];
-    return new Map(rows.map((r) => [r.variantId, { onHand: r.onHand, held: r.held, available: r.onHand - r.held }]));
+    const own = holderId
+      ? await tx.select().from(stockHolds).where(and(eq(stockHolds.holderId, holderId), eq(stockHolds.status, 'held')))
+      : [];
+    const mine = (id: string) => own.reduce((sum, h) => (h.variantId === id ? sum + h.qty : sum), 0);
+    return new Map(rows.map((r) => [
+      r.variantId, { onHand: r.onHand, held: r.held, available: r.onHand - r.held + mine(r.variantId) },
+    ]));
   }
 }

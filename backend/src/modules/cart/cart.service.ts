@@ -24,10 +24,10 @@ export class CartService {
   }
 
   /** Prices lines from the database. Also used for visitors, whose cart lives in the browser. */
-  async view(lines: Line[], tx: Tx = this.database.db) {
+  async view(lines: Line[], tx: Tx = this.database.db, userId?: string) {
     const ids = lines.map((l) => l.variantId);
     const details = await this.catalog.variantDetails(ids, tx);
-    const stock = await this.inventory.levels(ids, tx);
+    const stock = await this.inventory.levels(ids, tx, userId);
     const items = lines.flatMap((line) => {
       const detail = details.get(line.variantId);
       if (!detail?.sellable) return [];
@@ -40,7 +40,12 @@ export class CartService {
   }
 
   async get(userId: string) {
-    return this.view(await this.lines(userId));
+    const lines = await this.lines(userId);
+    const view = await this.view(lines, this.database.db, userId);
+    // Items the shop no longer sells are removed, or they would block checkout unseen.
+    const shown = new Set(view.items.map((i) => i.variantId));
+    await this.remove(this.database.db, userId, lines.map((l) => l.variantId).filter((id) => !shown.has(id)));
+    return view;
   }
 
   async set(userId: string, variantId: string, qty: number) {

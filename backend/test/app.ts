@@ -19,9 +19,11 @@ delete process.env.RAZORPAY_KEY_ID;
 export type TestApp = Awaited<ReturnType<typeof startApp>>;
 export type Agent = ReturnType<typeof request.agent>;
 
-export async function startApp() {
+export async function startApp(overrides: [token: symbol, value: object][] = []) {
   await runMigrations(testDatabaseUrl());
-  const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  for (const [token, value] of overrides) builder.overrideProvider(token).useValue(value);
+  const module = await builder.compile();
   const app: INestApplication = module.createNestApplication({ logger: false, rawBody: true });
   configureApp(app, loadConfig(process.env));
   await app.init();

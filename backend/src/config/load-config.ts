@@ -19,6 +19,7 @@ const schema = z.object({
   MAIL_FROM: z.string().default('ShagunShopping <hello@shagunshopping.local>'),
   SMTP_HOST: z.string().default('127.0.0.1'),
   SMTP_PORT: z.coerce.number().int().default(1025),
+  RATE_LIMIT: z.enum(['on', 'off']).optional(),
   UPLOAD_DIR: z.string().default(fileURLToPath(new URL('../../uploads', import.meta.url))),
 });
 
@@ -55,5 +56,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
       smtpPort: v.SMTP_PORT,
     },
     uploadDir: v.UPLOAD_DIR,
+    // Off in tests unless asked for, so they can sign in as often as they need.
+    rateLimit: v.NODE_ENV === 'production' || (v.RATE_LIMIT ?? (v.NODE_ENV === 'test' ? 'off' : 'on')) === 'on',
   };
 }

@@ -7,14 +7,14 @@ import { Empty, Loading, Notice, Require } from '../../components/ui';
 import { AddressFields } from '../../features/orders/address-form';
 import { useStore } from '../../features/session/store';
 import type { Order } from '../../features/types';
-import { api, errorText, useApi } from '../../lib/api';
+import { api, ApiError, errorText, useApi } from '../../lib/api';
 import { rupees } from '../../lib/money';
 
 type Saved = Address & { id: string };
 
 function Checkout() {
   const { cart, refreshCart } = useStore();
-  const saved = useApi<Saved[]>('/addresses').data;
+  const { data: saved, reload } = useApi<Saved[]>('/addresses');
   const router = useRouter();
   const [addressId, setAddressId] = useState<string>();
   const [method, setMethod] = useState<'online' | 'cod'>('online');
@@ -35,7 +35,11 @@ function Checkout() {
       let address: Address | undefined = saved!.find((a) => a.id === chosen);
       if (!address) {
         const data = Object.fromEntries(new FormData(event.currentTarget)) as unknown as Address;
-        address = await api<Saved>('/addresses', 'POST', data);
+        const added = await api<Saved>('/addresses', 'POST', data);
+        // Chosen from now on, so a retry does not save it twice.
+        setAddressId(added.id);
+        reload();
+        address = added;
       }
       const { fullName, phone, line1, line2, city, state, pincode } = address;
       const { order } = await api<{ order: Order }>('/orders', 'POST', {
@@ -46,8 +50,8 @@ function Checkout() {
       await refreshCart();
       router.push(method === 'online' ? `/pay/${order.id}` : `/orders/${order.id}`);
     } catch (e) {
-      // A failed attempt needs a new key; the old one may belong to an expired order.
-      key.current = crypto.randomUUID();
+      // If the reply was lost the order may exist, so only a definite refusal gets a new key.
+      if (!(e instanceof ApiError) || e.status !== 0) key.current = crypto.randomUUID();
       setError(errorText(e));
       setBusy(false);
     }

@@ -20,7 +20,9 @@ export default function OwnerOrders() {
 
   function change(order: Order, next: string) {
     if ((next === 'cancelled' || next === 'returned') && !confirm(`Set order #${order.number} to ${next}?`)) return;
-    const trackingUrl = next === 'shipped' ? prompt('Courier tracking link (optional)')?.trim() || undefined : undefined;
+    const link = next === 'shipped' ? prompt('Courier tracking link (optional)') : '';
+    if (link === null) return; // Cancel means do not ship.
+    const trackingUrl = link.trim() || undefined;
     setProblem('');
     api(`/owner/orders/${order.id}/status`, 'POST', { status: next, trackingUrl }).then(reload, (e) => setProblem(errorText(e)));
   }

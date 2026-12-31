@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Notice } from '../../../components/ui';
 import { api, errorText, useApi } from '../../../lib/api';
 import { rupees } from '../../../lib/money';
@@ -9,21 +9,26 @@ type Sale = { id: string; number: number; total: number; paymentMode: string; it
 
 export default function Counter() {
   const [query, setQuery] = useState('');
-  const [bill, setBill] = useState<(Item & { qty: number })[]>([]);
+  const [bill, setBill] = useState<(Item & { qty: number | '' })[]>([]);
   const [mode, setMode] = useState('cash');
   const [message, setMessage] = useState<{ text: string; tone: 'good' | 'bad' } | null>(null);
   const [busy, setBusy] = useState(false);
   const key = useRef(crypto.randomUUID());
   const found = useApi<Item[]>(query ? `/owner/stock?q=${encodeURIComponent(query)}` : null).data;
   const sales = useApi<Sale[]>('/owner/counter-sales');
-  const total = bill.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const total = bill.reduce((sum, i) => sum + i.price * Number(i.qty), 0);
 
   const add = (item: Item) => {
     setBill((b) => b.some((l) => l.variantId === item.variantId)
-      ? b.map((l) => (l.variantId === item.variantId ? { ...l, qty: l.qty + 1 } : l))
+      ? b.map((l) => (l.variantId === item.variantId ? { ...l, qty: Number(l.qty) + 1 } : l))
       : [...b, { ...item, qty: 1 }]);
     setMessage(null);
   };
+
+  // A changed bill is a new sale; only an unchanged retry may reuse the key.
+  useEffect(() => {
+    key.current = crypto.randomUUID();
+  }, [bill, mode]);
 
   // A barcode scanner types the number and presses Enter.
   async function scan(event: FormEvent) {
@@ -37,9 +42,8 @@ export default function Counter() {
     setBusy(true);
     try {
       const sale = await api<Sale>('/owner/counter-sales', 'POST', {
-        items: bill.map((l) => ({ variantId: l.variantId, qty: l.qty })), paymentMode: mode, idempotencyKey: key.current,
+        items: bill.map((l) => ({ variantId: l.variantId, qty: Number(l.qty) })), paymentMode: mode, idempotencyKey: key.current,
       });
-      key.current = crypto.randomUUID();
       setBill([]);
       setMessage({ text: `Bill #${sale.number} saved: ${rupees(sale.total)}`, tone: 'good' });
       sales.reload();
@@ -87,10 +91,14 @@ export default function Counter() {
             <li key={l.variantId}>
               <div>{l.name} <span className="muted">{l.label}</span></div>
               <input
-                type="number" min={0} max={100} value={l.qty} aria-label={`Quantity of ${l.name}`}
-                onChange={(e) => setBill((b) => b.flatMap((x) => (x.variantId !== l.variantId ? [x] : Number(e.target.value) > 0 ? [{ ...x, qty: Number(e.target.value) }] : [])))}
+                type="number" min={1} max={100} value={l.qty} aria-label={`Quantity of ${l.name}`}
+                onChange={(e) => {
+                  const qty = e.target.value === '' ? ('' as const) : Math.min(100, Math.floor(Number(e.target.value)));
+                  setBill((b) => b.map((x) => (x.variantId === l.variantId ? { ...x, qty } : x)));
+                }}
               />
-              <b>{rupees(l.price * l.qty)}</b>
+              <b>{rupees(l.price * Number(l.qty))}</b>
+              <button className="link" onClick={() => setBill((b) => b.filter((x) => x.variantId !== l.variantId))}>Remove</button>
             </li>
           ))}
         </ul>
@@ -102,7 +110,7 @@ export default function Counter() {
         </label>
         <p className="total">Total {rupees(total)}</p>
         <Notice tone={message?.tone}>{message?.text}</Notice>
-        <button className="button" disabled={!bill.length || busy} onClick={sell}>Complete sale</button>
+        <button className="button" disabled={!bill.length || busy || bill.some((l) => !l.qty)} onClick={sell}>Complete sale</button>
       </div>
     </div>
   );

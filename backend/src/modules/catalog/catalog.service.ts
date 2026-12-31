@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CATEGORIES, SKIN_TYPES, type ProductInput } from '@shagun/shared';
 import { and, asc, desc, eq, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Database, Tx } from '../../database/database.js';
@@ -132,12 +132,24 @@ export class CatalogService {
   async create(input: ProductInput) {
     const { variants: lines, ...fields } = input;
     const slug = `${`${fields.brand} ${fields.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${randomBytes(2).toString('hex')}`;
-    const id = await this.db.transaction(async (tx) => {
+    const id = await this.save(async (tx) => {
       const [product] = await tx.insert(products).values({ ...fields, slug }).returning();
       for (const [position, line] of lines.entries()) await this.addVariant(tx, product!.id, line, position);
       return product!.id;
     });
     return this.ownerGet(id);
+  }
+
+  private async save<T>(work: (tx: Tx) => Promise<T>) {
+    try {
+      return await this.db.transaction(work);
+    } catch (error) {
+      const cause = (error as { cause?: { code?: string; constraint?: string } }).cause;
+      if (cause?.code === '23505' && cause.constraint?.includes('barcode')) {
+        throw new ConflictException('Another item already uses one of those barcodes');
+      }
+      throw error;
+    }
   }
 
   private async addVariant(tx: Tx, productId: string, line: ProductInput['variants'][number], position: number) {
@@ -150,9 +162,11 @@ export class CatalogService {
   async update(id: string, input: ProductInput) {
     const { variants: lines, ...fields } = input;
     await this.ownerGet(id);
-    await this.db.transaction(async (tx) => {
+    await this.save(async (tx) => {
       await tx.update(products).set(fields).where(eq(products.id, id));
       const existing = await this.variantsOf([id], tx);
+      // Cleared first, so barcodes can be swapped or moved between variants.
+      await tx.update(variants).set({ barcode: null }).where(eq(variants.productId, id));
       for (const [position, line] of lines.entries()) {
         if (line.id && existing.some((v) => v.id === line.id)) {
           const { id: variantId, openingStock: _stock, barcode, ...rest } = line;
