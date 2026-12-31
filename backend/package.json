@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nest start --watch --env-file ../.env",
+    "dev": "nest start --watch",
     "build": "nest build",
-    "start": "node --env-file=../.env dist/main.js",
+    "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --project unit",
     "test:int": "vitest run --project int",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "nest build && node --env-file=../.env dist/database/migrate.js"
+    "db:migrate": "nest build && node dist/database/migrate.js"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.1.0",

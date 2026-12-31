@@ -30,7 +30,7 @@ npm run lint && npm run typecheck
 npm test                  # unit tests
 npm run test:int          # tests against real Postgres
 npx playwright install chromium   # once
-npm run test:e2e          # browser test; stop `npm run dev` first or it is reused
+npm run test:e2e          # browser test, on the test database; stop `npm run dev` first
 ```
 
 Start with the [documentation index](docs/README.md), then the [high-level design](docs/hld/system-overview.md) and [folder structure](docs/guides/folder-structure.md).
