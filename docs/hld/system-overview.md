@@ -106,6 +106,7 @@ Payment status is tracked separately from order status.
 | Local services | Docker: Postgres (`shagun_db`) and a test email inbox (`shagun_mail`) |
 | Images | Local folder behind an interface that cloud storage can replace |
 | API docs | OpenAPI, generated from the code |
+| Language version | TypeScript 6.0, until the NestJS and lint tools support 7 |
 
 ## 11. Quality
 - **Security:** permission checked in the API on every request; input validated; rate limits on sign-in; gateway messages verified by signature.

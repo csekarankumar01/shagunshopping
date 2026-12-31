@@ -11,5 +11,6 @@
 
 ## Conventions
 - File names are lowercase with hyphens.
+- Setup and commands are in the [root README](../README.md).
 - Docs describe what exists or what is agreed. Anything else is marked **Proposed** or **Open**.
 - A change in behaviour updates its doc in the same commit.

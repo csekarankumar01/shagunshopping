@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: shagun
+          POSTGRES_PASSWORD: shagun_local
+          POSTGRES_DB: shagun_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U shagun -d shagun_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://shagun:shagun_local@127.0.0.1:5433/shagun_test
+      TEST_DATABASE_URL: postgres://shagun:shagun_local@127.0.0.1:5433/shagun_test
+      FRONTEND_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:int
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
