@@ -2,13 +2,19 @@
   "name": "shagunshopping",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*"],
-  "engines": { "node": ">=24" },
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "services:up": "docker compose -f infra/docker/compose.yaml up -d --wait",
+    "services:down": "docker compose -f infra/docker/compose.yaml down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
