@@ -16,7 +16,8 @@
     "test": "npm test --workspaces --if-present",
     "services:up": "docker compose -f infra/docker/compose.yaml up -d --wait",
     "services:down": "docker compose -f infra/docker/compose.yaml down",
-    "test:int": "npm run test:int --workspaces --if-present"
+    "test:int": "npm run test:int --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @shagun/backend"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
