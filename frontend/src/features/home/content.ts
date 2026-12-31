@@ -1,14 +1,18 @@
+import type { Slide } from '../../components/slideshow';
+
 const photo = (id: string, width: number) => `https://images.unsplash.com/${id}?w=${width}&auto=format&fit=crop&q=80`;
 
-export const collections = [
-  {
-    tag: 'New arrivals', title: 'Festive Glow Collection', text: 'Pure Ayurvedic botanicals curated for radiant skin',
-    image: photo('photo-1522337360788-8b13dee7a37e', 1600), href: '/shop?category=Skincare',
-  },
-  {
-    tag: 'Bestsellers', title: 'Luxury Haircare Elixirs', text: 'Nourish from root to tip with cold-pressed natural oils',
-    image: photo('photo-1535585209827-a15fcdbc4c2d', 1600), href: '/shop?category=Haircare',
-  },
+/** One mood photo per category; categories without one use the shop front. */
+export const photos: Record<string, string> = {
+  Skincare: photo('photo-1570172619644-dfd03ed5d881', 1600),
+  Haircare: photo('photo-1522337360788-8b13dee7a37e', 1600),
+  'Body Care': photo('photo-1540555700478-4be289fbecef', 1600),
+};
+export const STOREFRONT = '/shagun_storefront.jpg';
+
+export const banners: Slide[] = [
+  { image: STOREFRONT, eyebrow: "Meerut's beauty counter since 2000", title: 'Unleash your boldest self', href: '/shop?featured=true', action: 'Shop trending' },
+  { image: photos['Body Care']!, eyebrow: 'Body care', title: 'Soft skin, every day', href: '/shop?category=Body%20Care', action: 'Shop body care' },
 ];
 
 export const guides = [

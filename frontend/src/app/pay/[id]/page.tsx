@@ -33,7 +33,7 @@ function Pay() {
   if (error) return <Notice>{error.message}</Notice>;
   if (!order) return <Loading />;
   if (!order.payment) {
-    return <Empty title="Nothing left to pay here"><Link className="button" href={`/orders/${id}`}>See your order</Link></Empty>;
+    return <Empty title="Nothing left to pay here"><Link className="button dark" href={`/orders/${id}`}>See your order</Link></Empty>;
   }
   const { payment } = order;
 
@@ -74,10 +74,10 @@ function Pay() {
       {payment.provider === 'test' ? (
         <>
           <p className="muted">Test payment page. No money moves.</p>
-          <button className="button" disabled={busy} onClick={() => test('success')}>Pay successfully</button>
-          <button className="button ghost" disabled={busy} onClick={() => test('failure')}>Simulate a failed payment</button>
+          <button className="button dark big" disabled={busy} onClick={() => test('success')}>Pay successfully</button>
+          <button className="button ghost big" disabled={busy} onClick={() => test('failure')}>Simulate a failed payment</button>
         </>
-      ) : <button className="button" disabled={busy} onClick={razorpay}>Pay with Razorpay</button>}
+      ) : <button className="button dark big" disabled={busy} onClick={razorpay}>Pay with Razorpay</button>}
     </div>
   );
 }

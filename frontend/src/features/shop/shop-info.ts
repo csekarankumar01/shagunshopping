@@ -9,3 +9,7 @@ export const BRANDS = [
   'Lotus Herbals', 'FixDERMA', 'Pilgrim', 'Mitvana', 'Dot & Key', 'Moxie', 'Mitchell', 'Nivok', 'Swiss Beauty',
   'Insight', 'Deconstruct', 'Dr. Su', 'Ras Luxury', 'Oriflame', 'Komeo Wellness', 'Jovees', 'Aysun Herbal', 'Sanfe',
 ];
+/** Delivery rules as written on the pages. The server works out the real fee (backend: modules/cart/pricing.ts). */
+export const FREE_DELIVERY = { online: '₹1,199', cod: '₹1,499' };
+export const DELIVERY_FEE = '₹49';
+export const COD_LIMIT = '₹2,500';

@@ -9,13 +9,9 @@ export function Price({ price, mrp, large }: { price: number; mrp: number; large
   const off = discount(price, mrp);
   return (
     <span className={large ? 'price large' : 'price'}>
-      <strong>{rupees(price)}</strong>
-      {off > 0 && (
-        <>
-          <s aria-label={`MRP ${rupees(mrp)}`}>{rupees(mrp)}</s>
-          <em>{off}% off</em>
-        </>
-      )}
+      {off > 0 && <s aria-label={`MRP ${rupees(mrp)}`}>{rupees(mrp)}</s>}
+      <strong className={off > 0 ? 'sale' : undefined}>{rupees(price)}</strong>
+      {large && off > 0 && <em className="save">Save {off}%</em>}
     </span>
   );
 }
@@ -46,12 +42,12 @@ export const Notice = ({ children, tone = 'bad' }: { children: ReactNode; tone?:
 
 export const Loading = () => <p className="muted pad">Loading…</p>;
 
-export const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>;
-
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+/** `sub` when the page already has its main heading. */
+export function Empty({ title, sub, children }: { title: string; sub?: boolean; children?: ReactNode }) {
+  const Title = sub ? 'h2' : 'h1';
   return (
-    <div className="card empty">
-      <h1>{title}</h1>
+    <div className="empty">
+      <Title>{title}</Title>
       {children}
     </div>
   );
@@ -65,7 +61,7 @@ export function Require({ owner = false, children }: { owner?: boolean; children
     const next = typeof location === 'undefined' ? '/' : location.pathname;
     return (
       <Empty title="Please sign in">
-        <Link className="button" href={`/signin?next=${encodeURIComponent(next)}`}>Sign in</Link>
+        <Link className="button dark" href={`/signin?next=${encodeURIComponent(next)}`}>Sign in</Link>
       </Empty>
     );
   }

@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Field, Notice, PasswordField } from '../../components/ui';
+import { STOREFRONT } from '../../features/home/content';
 import { safeNext } from '../../features/session/safe-next';
 import { useStore } from '../../features/session/store';
 import type { User } from '../../features/types';
@@ -49,36 +50,39 @@ function SignIn() {
   }
 
   return (
-    <div className="card auth">
-      <p className="eyebrow">{step === 'register' ? 'Join us' : 'Welcome'}</p>
-      <h1>{titles[step]}</h1>
-      <Notice tone={message?.tone}>{message?.text}</Notice>
-      <form className="stack" onSubmit={submit} key={step}>
-        {step === 'register' && <Field label="Name" name="name" autoComplete="name" />}
-        {['signin', 'register', 'forgot'].includes(step) && (
-          <Field label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        )}
-        {(step === 'verify' || step === 'reset') && <Field label="6-digit code" name="code" inputMode="numeric" pattern="\d{6}" autoComplete="one-time-code" />}
-        {['signin', 'register', 'reset'].includes(step) && (
-          <PasswordField
-            label={step === 'reset' ? 'New password' : 'Password'}
-            name="password"
-            minLength={step === 'signin' ? 1 : 8}
-            autoComplete={step === 'signin' ? 'current-password' : 'new-password'}
-          />
-        )}
-        <button className="button" disabled={busy}>
-          {{ signin: 'Log in', register: 'Create account', verify: 'Confirm', forgot: 'Send code', reset: 'Change password' }[step]}
-        </button>
-      </form>
-      <p className="row">
-        {step === 'signin' ? (
-          <>
-            <button className="link" onClick={() => go('register')}>Create an account</button>
-            <button className="link" onClick={() => go('forgot')}>Forgot password?</button>
-          </>
-        ) : <button className="link" onClick={() => go('signin')}>Back to log in</button>}
-      </p>
+    <div className="auth-page">
+      <img src={STOREFRONT} alt="" />
+      <div className="auth">
+        <p className="brand">{step === 'register' ? 'Join us' : 'Welcome'}</p>
+        <h1>{titles[step]}</h1>
+        <Notice tone={message?.tone}>{message?.text}</Notice>
+        <form className="stack" onSubmit={submit} key={step}>
+          {step === 'register' && <Field label="Name" name="name" autoComplete="name" />}
+          {['signin', 'register', 'forgot'].includes(step) && (
+            <Field label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          )}
+          {(step === 'verify' || step === 'reset') && <Field label="6-digit code" name="code" inputMode="numeric" pattern="\d{6}" autoComplete="one-time-code" />}
+          {['signin', 'register', 'reset'].includes(step) && (
+            <PasswordField
+              label={step === 'reset' ? 'New password' : 'Password'}
+              name="password"
+              minLength={step === 'signin' ? 1 : 8}
+              autoComplete={step === 'signin' ? 'current-password' : 'new-password'}
+            />
+          )}
+          <button className="button dark big" disabled={busy}>
+            {{ signin: 'Log in', register: 'Create account', verify: 'Confirm', forgot: 'Send code', reset: 'Change password' }[step]}
+          </button>
+        </form>
+        <p className="row">
+          {step === 'signin' ? (
+            <>
+              <button className="link" onClick={() => go('register')}>Create an account</button>
+              <button className="link" onClick={() => go('forgot')}>Forgot password?</button>
+            </>
+          ) : <button className="link" onClick={() => go('signin')}>Back to log in</button>}
+        </p>
+      </div>
     </div>
   );
 }

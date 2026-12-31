@@ -49,7 +49,8 @@ export class CatalogService {
       const own = all.filter((v) => v.productId === p.id && v.active);
       const cheapest = [...own].sort((a, b) => a.price - b.price)[0];
       return {
-        id: p.id, slug: p.slug, name: p.name, brand: p.brand, category: p.category, image: p.images[0] ?? null, size: p.size,
+        id: p.id, slug: p.slug, name: p.name, brand: p.brand, category: p.category, size: p.size,
+        image: p.images[0] ?? null, hoverImage: p.images[1] ?? null,
         price: cheapest?.price ?? 0, mrp: cheapest?.mrp ?? 0,
         shades: own.flatMap((v) => (v.shadeHex ? [v.shadeHex] : [])),
         variantId: own.length === 1 ? own[0]!.id : null,

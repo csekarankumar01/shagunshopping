@@ -31,7 +31,7 @@ function OrderDetail() {
         </ol>
       )}
       {order.trackingUrl && <p><a href={order.trackingUrl} rel="noreferrer" target="_blank">Track your parcel</a></p>}
-      <div className="card bill">
+      <div className="bill">
         <dl>
           {order.items.map((i) => (
             <div key={i.id} className="bill-line"><dt>{i.qty} × {i.name} ({i.label})</dt><dd>{rupees(i.price * i.qty)}</dd></div>
@@ -43,7 +43,7 @@ function OrderDetail() {
       </div>
       <Notice>{problem}</Notice>
       <p className="row no-print">
-        {order.payment && <Link className="button" href={`/pay/${order.id}`}>Pay now</Link>}
+        {order.payment && <Link className="button dark" href={`/pay/${order.id}`}>Pay now</Link>}
         <button className="button ghost" onClick={() => window.print()}>Invoice</button>
         <button
           className="button ghost"

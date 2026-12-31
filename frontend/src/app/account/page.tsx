@@ -32,7 +32,7 @@ function Account() {
       <h1>Hello, {user!.name}</h1>
       <p>{user!.email}</p>
       <p className="row">
-        <Link className="button" href="/orders">Your orders</Link>
+        <Link className="button dark" href="/orders">Your orders</Link>
         <button className="button ghost" onClick={() => signOut().then(() => router.push('/'))}>Sign out</button>
       </p>
       <h2>Saved addresses</h2>
@@ -50,7 +50,7 @@ function Account() {
         <form className="stack narrow" onSubmit={add}>
           <AddressFields />
           <Notice>{error}</Notice>
-          <button className="button">Save address</button>
+          <button className="button dark">Save address</button>
         </form>
       </details>
     </div>

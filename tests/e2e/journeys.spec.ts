@@ -26,9 +26,17 @@ test('a visitor fills a cart, signs up, pays, and the owner ships the order', as
   await page.getByRole('link', { name: 'Cover Up Dewy Sunscreen SPF 70' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Cover Up Dewy Sunscreen SPF 70' })).toBeVisible();
   await page.getByRole('button', { name: 'Add to bag' }).click();
-  await expect(page.getByText('Added to bag')).toBeVisible();
+  // Adding opens the bag, which says how far away free delivery is.
+  const bag = page.getByRole('dialog', { name: 'Your bag' });
+  await expect(bag.getByRole('link', { name: 'Cover Up Dewy Sunscreen SPF 70' })).toBeVisible();
+  await expect(bag.getByText(/^Add ₹[\d,]+ more for free delivery/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bag).toBeHidden();
 
-  await page.getByRole('link', { name: /^Cart/ }).click();
+  await page.getByRole('button', { name: 'Cart, 1 item' }).click();
+  await bag.getByRole('link', { name: 'View full bag' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your bag' })).toBeVisible();
+  await expect(bag).toBeHidden();
   await page.getByRole('link', { name: 'Sign in to order' }).click();
   await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Name').fill('Asha Verma');
@@ -89,6 +97,37 @@ test('the owner adds a product, sells it at the counter and sees stock fall', as
   await page.getByRole('button', { name: 'Save product' }).click();
 });
 
+test('a visitor finds a product as they type, and free delivery unlocks in the bag', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await search.getByLabel('Search products or brands').fill('vitamin c brightning');
+  await search.getByRole('link', { name: /Vitamin C Brightening Serum/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Vitamin C Brightening Serum' })).toBeVisible();
+  await expect(search).toBeHidden();
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+  const bag = page.getByRole('dialog', { name: 'Your bag' });
+  const more = bag.getByRole('button', { name: 'One more Vitamin C Brightening Serum' });
+  await more.click();
+  await expect(bag.getByText('Your bag (2)')).toBeVisible();
+  await more.click();
+  await expect(bag.getByText('Free delivery unlocked', { exact: true })).toBeVisible();
+  await expect(bag.getByText('Free delivery when paid online')).toBeVisible();
+});
+
+test('the shop is filtered and sorted from its drawer', async ({ page }) => {
+  await page.goto('/shop');
+  await page.getByRole('button', { name: 'Filter and sort' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Filter and sort' });
+  await drawer.getByRole('button', { name: 'Haircare' }).click();
+  await drawer.getByRole('button', { name: 'Price: low to high' }).click();
+  await drawer.getByRole('button', { name: /^Show \d+ products$/ }).click();
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/category=Haircare.*sort=price_asc/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Haircare' })).toBeVisible();
+});
+
 test('the pages fit a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   for (const path of ['/', '/shop', '/cart', '/signin', '/about', '/policies']) {
@@ -96,4 +135,10 @@ test('the pages fit a phone screen', async ({ page }) => {
     await expect(page.locator('main h1')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
+  await page.goto('/shop');
+  await page.getByRole('button', { name: /^Quick add/ }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Your bag' })).toBeVisible();
+  await page.getByRole('dialog', { name: 'Your bag' }).getByRole('link', { name: 'View full bag' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your bag' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'full bag').toBeLessThanOrEqual(0);
 });

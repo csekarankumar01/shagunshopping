@@ -107,7 +107,7 @@ function Editor({ id, saved }: { id: string; saved: Saved | null }) {
       <label><input type="checkbox" name="active" defaultChecked={saved?.active ?? true} /> Show in the shop</label>
       <label><input type="checkbox" name="featured" defaultChecked={saved?.featured} /> Show under Trending now</label>
       <Notice>{error}</Notice>
-      <button className="button">Save product</button>
+      <button className="button dark">Save product</button>
     </form>
   );
 }

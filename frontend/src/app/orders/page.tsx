@@ -10,7 +10,7 @@ function Orders() {
   const { data, error } = useApi<Order[]>('/orders');
   if (error) return <Notice>{error.message}</Notice>;
   if (!data) return <Loading />;
-  if (!data.length) return <Empty title="No orders yet"><Link className="button" href="/shop">Browse the shop</Link></Empty>;
+  if (!data.length) return <Empty title="No orders yet"><Link className="button dark" href="/shop">Browse the shop</Link></Empty>;
   return (
     <>
       <h1>Your orders</h1>

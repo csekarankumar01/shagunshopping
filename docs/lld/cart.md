@@ -7,4 +7,4 @@
 
 ## Delivery fee
 
-₹49, free from ₹1,199 when paid online and from ₹1,499 on cash on delivery (`modules/cart/pricing.ts`).
+₹49, free from ₹1,199 when paid online and from ₹1,499 on cash on delivery (`modules/cart/pricing.ts`). The cart reply carries both limits as `freeDelivery`, which draws the progress bar in the bag.

@@ -66,8 +66,14 @@ describe('catalog and stock', () => {
     await t.product(owner, 5, { name: 'Plain' });
     await t.product(owner, 5, { name: 'Picked', images, featured: true, size: '75 g', ingredients: 'Clay', howToUse: 'Rinse' });
     const listed = (await t.agent().get('/api/v1/products?featured=true').expect(200)).body.products;
-    expect(listed).toMatchObject([{ name: 'Picked', image: images[0], size: '75 g' }]);
+    expect(listed).toMatchObject([{ name: 'Picked', image: images[0], hoverImage: images[1], size: '75 g' }]);
     const page = (await t.agent().get(`/api/v1/products/${listed[0].slug}`).expect(200)).body.product;
     expect(page).toMatchObject({ images, size: '75 g', ingredients: 'Clay', howToUse: 'Rinse' });
+  });
+
+  it('gives a card no hover photo when the product has only one', async () => {
+    await t.product(owner, 5, { images: ['https://res.cloudinary.com/demo/a.jpg'] });
+    const [card] = (await t.agent().get('/api/v1/products').expect(200)).body.products;
+    expect(card).toMatchObject({ image: 'https://res.cloudinary.com/demo/a.jpg', hoverImage: null });
   });
 });

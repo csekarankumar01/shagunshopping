@@ -83,7 +83,7 @@ export default function Counter() {
           ))}
         </ul>
       </div>
-      <div className="card bill">
+      <div className="bill">
         <h2>This bill</h2>
         {bill.length === 0 && <p className="muted">Nothing added yet.</p>}
         <ul className="lines">
@@ -110,7 +110,7 @@ export default function Counter() {
         </label>
         <p className="total">Total {rupees(total)}</p>
         <Notice tone={message?.tone}>{message?.text}</Notice>
-        <button className="button" disabled={!bill.length || busy || bill.some((l) => !l.qty)} onClick={sell}>Complete sale</button>
+        <button className="button dark" disabled={!bill.length || busy || bill.some((l) => !l.qty)} onClick={sell}>Complete sale</button>
       </div>
     </div>
   );

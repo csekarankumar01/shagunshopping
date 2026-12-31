@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useStore } from '../features/session/store';
 
-/** The tab bar phones get on the live shop. */
+/** The tab bar phones get. */
 export function BottomNav() {
   const { user } = useStore();
   const path = usePathname();
@@ -16,7 +16,7 @@ export function BottomNav() {
     <nav className="bottom-nav" aria-label="Quick links">
       {tabs.map(([href, label, Icon]) => (
         <Link key={label} href={href} aria-current={path === href ? 'page' : undefined}>
-          <Icon size={22} strokeWidth={2.5} />
+          <Icon size={22} strokeWidth={1.75} />
           {label}
         </Link>
       ))}

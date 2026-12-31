@@ -10,7 +10,7 @@ export default function OwnerProducts() {
   return (
     <div className="stack">
       <h1>Products</h1>
-      <p><Link className="button" href="/owner/products/new">Add a product</Link></p>
+      <p><Link className="button dark" href="/owner/products/new">Add a product</Link></p>
       <Notice>{error?.message}</Notice>
       {!data && !error && <Loading />}
       <ul className="lines">

@@ -3,6 +3,7 @@ import type { Address } from '@shagun/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
+import { Photo } from '../../components/photo';
 import { Empty, Loading, Notice, Require } from '../../components/ui';
 import { AddressFields } from '../../features/orders/address-form';
 import { useStore } from '../../features/session/store';
@@ -24,7 +25,7 @@ function Checkout() {
   const key = useRef(crypto.randomUUID());
 
   if (!cart || !saved) return <Loading />;
-  if (!cart.items.length) return <Empty title="Your cart is empty"><Link className="button" href="/shop">Browse the shop</Link></Empty>;
+  if (!cart.items.length) return <Empty title="Your bag is empty"><Link className="button dark" href="/shop">Browse the shop</Link></Empty>;
   const chosen = addressId ?? saved[0]?.id ?? 'new';
   const delivery = method === 'cod' ? cart.codDeliveryFee : cart.deliveryFee;
   const total = method === 'cod' ? cart.codTotal : cart.total;
@@ -62,6 +63,7 @@ function Checkout() {
   return (
     <form className="split wide" onSubmit={place}>
       <div className="stack">
+        <nav className="crumbs" aria-label="Breadcrumb"><Link href="/cart">Bag</Link> / Checkout / Payment</nav>
         <h1>Checkout</h1>
         <h2>Deliver to</h2>
         {saved.map((a) => (
@@ -87,16 +89,17 @@ function Checkout() {
           <span><b>Cash on delivery</b>{!cart.codAllowed && ' is not available for an order this large'}</span>
         </label>
       </div>
-      <div className="card bill">
+      <div className="bill">
+        <h2>Your order</h2>
         <dl>
           {cart.items.map((i) => (
-            <div key={i.variantId} className="bill-line"><dt>{i.qty} × {i.name}</dt><dd>{rupees(i.price * i.qty)}</dd></div>
+            <div key={i.variantId} className="bill-line with-photo"><dt><Photo src={i.image} width={120} name="" /><span>{i.qty} × {i.name}</span></dt><dd>{rupees(i.price * i.qty)}</dd></div>
           ))}
           <dt>Delivery</dt><dd>{delivery ? rupees(delivery) : 'Free'}</dd>
           <dt className="total">Total</dt><dd className="total">{rupees(total)}</dd>
         </dl>
         <Notice>{error}</Notice>
-        <button className="button" disabled={busy}>{method === 'cod' ? 'Place order' : 'Continue to payment'}</button>
+        <button className="button dark big" disabled={busy}>{method === 'cod' ? 'Place order' : 'Continue to payment'}</button>
       </div>
     </form>
   );

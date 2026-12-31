@@ -10,6 +10,11 @@ type Store = {
   cart: CartView | null;
   setQty(variantId: string, qty: number): Promise<void>;
   qtyOf(variantId: string): number;
+  /** Puts more of an item in the bag, up to ten, and shows the bag. */
+  add(variantId: string, qty: number): Promise<void>;
+  cartOpen: boolean;
+  openCart(): void;
+  closeCart(): void;
   refreshCart(): Promise<void>;
   signedIn(user: User): Promise<void>;
   signOut(): Promise<void>;
@@ -29,6 +34,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [cart, setCart] = useState<CartView | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const closeCart = useCallback(() => setCartOpen(false), []);
 
   const load = useCallback(async (current: User | null) => {
     setCart(await (current ? api<CartView>('/cart') : guestView()));
@@ -49,6 +56,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     user,
     cart,
     qtyOf: (id) => cart?.items.find((i) => i.variantId === id)?.qty ?? 0,
+    cartOpen,
+    openCart: () => setCartOpen(true),
+    closeCart,
+    async add(variantId, qty) {
+      await store.setQty(variantId, Math.min(10, store.qtyOf(variantId) + qty));
+      setCartOpen(true);
+    },
     refreshCart: () => load(user),
     async setQty(variantId, qty) {
       if (user) return setCart(await api<CartView>('/cart', 'PUT', { variantId, qty }));

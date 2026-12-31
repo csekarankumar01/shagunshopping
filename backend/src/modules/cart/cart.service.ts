@@ -40,6 +40,7 @@ export class CartService {
     return {
       items, itemsTotal, deliveryFee: fee, total: itemsTotal + fee,
       codDeliveryFee: codFee, codTotal: itemsTotal + codFee, codAllowed: itemsTotal <= this.config.codLimit,
+      freeDelivery: { online: this.config.freeDeliveryAbove, cod: this.config.freeDeliveryAboveCod },
     };
   }
 

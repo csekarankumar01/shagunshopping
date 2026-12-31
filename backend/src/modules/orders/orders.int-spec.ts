@@ -190,4 +190,9 @@ describe('orders, payments and counter', () => {
     expect(await place('online')).toMatchObject({ deliveryFee: 0, total: 120000 });
     expect(await place('cod')).toMatchObject({ deliveryFee: 4900, total: 124900 });
   });
+
+  it('tells the bag from which totals delivery is free', async () => {
+    const reply = await t.agent().post('/api/v1/cart/preview').send({ items: [] }).expect(200);
+    expect(reply.body.freeDelivery).toEqual({ online: 119900, cod: 149900 });
+  });
 });
