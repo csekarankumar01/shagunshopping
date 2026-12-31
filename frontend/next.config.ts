@@ -6,6 +6,12 @@ import type { NextConfig } from 'next';
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
-const config: NextConfig = {};
+const config: NextConfig = {
+  // The browser talks to one address; the website passes API calls on, so the sign-in cookie just works.
+  async rewrites() {
+    const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+    return [{ source: '/api/:path*', destination: `${api}/api/:path*` }];
+  },
+};
 
 export default config;

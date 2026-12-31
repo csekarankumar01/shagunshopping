@@ -16,6 +16,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource/hind": "^6.0.0",
     "@shagun/shared": "^0.0.0",
     "next": "^16.5.3",
     "react": "^19.3.1",

@@ -24,7 +24,9 @@
     "dev:api": "npm run dev -w @shagun/backend",
     "dev:web": "npm run dev -w @shagun/frontend",
     "test:e2e": "npm run test:e2e -w @shagun/e2e",
-    "postinstall": "npm run build -w @shagun/shared"
+    "postinstall": "npm run build -w @shagun/shared",
+    "db:seed": "npm run db:seed -w @shagun/backend",
+    "test:load": "node tests/load/last-units.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

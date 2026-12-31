@@ -11,7 +11,8 @@
     "test": "vitest run --project unit",
     "test:int": "vitest run --project int",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "nest build && node dist/database/migrate.js"
+    "db:migrate": "nest build && node dist/database/migrate.js",
+    "db:seed": "nest build && node dist/database/seed.js"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.1.0",

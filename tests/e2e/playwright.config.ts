@@ -8,14 +8,16 @@ loadEnvFile();
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
+  workers: 1,
   use: { baseURL: 'http://localhost:3000' },
   // Starts the API and the website against the test database, never the development one.
   // Postgres must already be running.
   webServer: {
-    command: 'npm run db:migrate && npm run dev',
+    command: 'npm run db:migrate && npm run db:seed && npm run dev',
     env: { ...(process.env as Record<string, string>), DATABASE_URL: testDatabaseUrl() },
     cwd: fileURLToPath(new URL('../..', import.meta.url)),
-    url: 'http://localhost:3000',
+    // Through the website to the API, so both are ready.
+    url: 'http://localhost:3000/api/v1/health',
     // A server already running would be using the development database.
     reuseExistingServer: false,
     timeout: 90_000,

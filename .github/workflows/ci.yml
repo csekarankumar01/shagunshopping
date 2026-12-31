@@ -24,6 +24,11 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
+      mail:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgres://shagun:shagun_local@127.0.0.1:5433/shagun_test
       TEST_DATABASE_URL: postgres://shagun:shagun_local@127.0.0.1:5433/shagun_test
@@ -43,3 +48,4 @@ jobs:
       - run: npm run test:int
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:load
