@@ -4,7 +4,9 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "backend"
+    "backend",
+    "frontend",
+    "tests/e2e"
   ],
   "engines": {
     "node": ">=24"
@@ -17,7 +19,11 @@
     "services:up": "docker compose -f infra/docker/compose.yaml up -d --wait",
     "services:down": "docker compose -f infra/docker/compose.yaml down",
     "test:int": "npm run test:int --workspaces --if-present",
-    "db:migrate": "npm run db:migrate -w @shagun/backend"
+    "db:migrate": "npm run db:migrate -w @shagun/backend",
+    "dev": "npm run build -w @shagun/shared && concurrently -k -n api,web npm:dev:api npm:dev:web",
+    "dev:api": "npm run dev -w @shagun/backend",
+    "dev:web": "npm run dev -w @shagun/frontend",
+    "test:e2e": "npm run test:e2e -w @shagun/e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -26,6 +32,7 @@
     "prettier": "^3.0.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "concurrently": "^9.1.0"
   }
 }
