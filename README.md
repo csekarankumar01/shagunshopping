@@ -1,8 +1,8 @@
-# ShagunShopping v2
+# ShagunShopping
 
-A fresh build: one system for a cosmetics shop's counter and website, sharing the same stock.
+One system for a cosmetics shop's website and counter, sharing the same stock. A demonstration project: the products are invented.
 
-**Stage:** foundation. The website, API and database are connected; no business features yet.
+**The problem it solves:** the last unit must never be sold twice. In the load test, 500 buyers order 10 units at once; exactly 10 succeed (`npm run test:load`).
 
 ## Run it locally
 
@@ -13,24 +13,43 @@ npm install
 cp .env.example .env
 npm run services:up     # Postgres (shagun_db, port 5433) and a test inbox
 npm run db:migrate
+npm run db:seed         # demo products and the owner account
 npm run dev
 ```
 
 | What | Address |
 |---|---|
-| Website | http://localhost:3000 |
-| API health | http://localhost:4000/api/v1/health |
+| Shop | http://localhost:3000 |
+| Owner area | http://localhost:3000/owner |
+| Test inbox (sign-in codes arrive here) | http://localhost:8025 |
 | API documentation | http://localhost:4000/api/docs |
-| Test inbox | http://localhost:8025 |
+
+**Demo owner:** `owner@shagun.local` / `owner-demo-123` (local demo data only).
+
+## Try it end to end
+
+1. Browse, pick a shade, add to the cart without signing in.
+2. Check out, create an account, read the code in the test inbox.
+3. Pay online on the test payment page (or simulate a failure), or choose cash on delivery.
+4. In another browser, sign in as the owner: pack and ship the order.
+5. Bill a walk-in sale under **Counter bill** and watch the stock fall.
+6. Cancel an order and see the stock return and the refund recorded.
+
+## Built with
+
+Next.js, NestJS, Postgres with Drizzle, TypeScript throughout. Design and decisions: [docs](docs/README.md).
 
 ## Checks
 
 ```bash
-npm run lint && npm run typecheck
+npm run build && npm run lint && npm run typecheck
 npm test                  # unit tests
-npm run test:int          # tests against real Postgres
+npm run test:int          # API tests against real Postgres
 npx playwright install chromium   # once
-npm run test:e2e          # browser test, on the test database; stop `npm run dev` first
+npm run test:e2e          # browser journeys on the test database; stop `npm run dev` first
+npm run test:load         # after a build
 ```
 
-Start with the [documentation index](docs/README.md), then the [high-level design](docs/hld/system-overview.md) and [folder structure](docs/guides/folder-structure.md).
+## Not done
+
+Not deployed. Real Razorpay and Resend have not been exercised (no keys). No invoices with GST, coupons, reviews or courier integration.

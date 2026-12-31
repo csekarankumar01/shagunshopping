@@ -47,7 +47,7 @@ Browser --> Website (Next.js) --> API (NestJS) --> Postgres
 A module changes only its own tables. Others go through its public service. Only **inventory** changes stock.
 
 ## 5. Data (high level)
-`users`, `addresses`, `products`, `variants`, `carts`, `cart_items`, `orders`, `order_items`, `stock_levels`, `stock_holds`, `stock_movements`, `payments`, `payment_events`, `counter_sales`, `counter_sale_items`.
+`users`, `addresses`, `products`, `variants`, `carts`, `cart_items`, `orders`, `order_items`, `stock_levels`, `stock_holds`, `stock_movements`, `counter_sales`, `counter_sale_items`, `outbox`. Payment details are kept on the order.
 
 - Stock is per variant: `on_hand` and `held`. Available is `on_hand - held`.
 - A database rule keeps `0 <= held <= on_hand`.
@@ -101,7 +101,7 @@ Payment status is tracked separately from order status.
 | Sign-in | Email and password, email code to verify, secure cookie sessions |
 | Owner account | Created by a setup script, never by public signup |
 | Database library | Drizzle (tables defined in TypeScript) |
-| Background jobs | Queue stored in Postgres (pg-boss), so no Redis |
+| Background jobs | Outbox table and a timer in the API, so no Redis ([0004](../decisions/0004-outbox-and-in-process-worker.md)) |
 | Search | Postgres text search with typo tolerance |
 | Local services | Docker: Postgres (`shagun_db`) and a test email inbox (`shagun_mail`) |
 | Images | Local folder behind an interface that cloud storage can replace |
