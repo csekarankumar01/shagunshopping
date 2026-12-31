@@ -7,7 +7,8 @@ import { api, errorText, useApi } from '../../../../lib/api';
 
 type Line = { id?: string; label: string; shadeHex: string; barcode: string; mrp: string; price: string; openingStock: string };
 type Saved = {
-  name: string; brand: string; category: string; description: string; skinTypes: string[]; image: string | null; active: boolean;
+  name: string; brand: string; category: string; description: string; skinTypes: string[]; active: boolean;
+  images: string[]; size: string; ingredients: string; howToUse: string; featured: boolean;
   variants: { id: string; label: string; shadeHex: string | null; barcode: string | null; mrp: number; price: number }[];
 };
 const blank: Line = { label: 'Standard', shadeHex: '', barcode: '', mrp: '', price: '', openingStock: '0' };
@@ -20,7 +21,9 @@ function Editor({ id, saved }: { id: string; saved: Saved | null }) {
       mrp: String(v.mrp / 100), price: String(v.price / 100), openingStock: '',
     })) ?? [blank],
   );
-  const [image, setImage] = useState(saved?.image ?? '');
+  // One photo link per line: Cloudinary, the brand's own site, or an upload.
+  const [links, setLinks] = useState(saved?.images.join('\n') ?? '');
+  const images = links.split('\n').map((l) => l.trim()).filter(Boolean);
   const [error, setError] = useState('');
   const edit = (index: number, key: keyof Line, value: string) =>
     setLines((all) => all.map((l, i) => (i === index ? { ...l, [key]: value } : l)));
@@ -29,7 +32,7 @@ function Editor({ id, saved }: { id: string; saved: Saved | null }) {
     if (!file) return;
     const body = new FormData();
     body.append('file', file);
-    await api<{ url: string }>('/owner/uploads', 'POST', body).then((r) => setImage(r.url), (e) => setError(errorText(e)));
+    await api<{ url: string }>('/owner/uploads', 'POST', body).then((r) => setLinks((all) => [all.trim(), r.url].filter(Boolean).join('\n')), (e) => setError(errorText(e)));
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -37,7 +40,8 @@ function Editor({ id, saved }: { id: string; saved: Saved | null }) {
     const data = new FormData(event.currentTarget);
     const body = {
       name: data.get('name'), brand: data.get('brand'), category: data.get('category'), description: data.get('description'),
-      skinTypes: data.getAll('skin'), image: image || null, active: data.has('active'),
+      skinTypes: data.getAll('skin'), images, active: data.has('active'), featured: data.has('featured'),
+      size: data.get('size'), ingredients: data.get('ingredients'), howToUse: data.get('howToUse'),
       variants: lines.map((l) => ({
         id: l.id, label: l.label, shadeHex: l.shadeHex || null, barcode: l.barcode || null,
         mrp: Math.round(Number(l.mrp) * 100), price: Math.round(Number(l.price) * 100),
@@ -65,15 +69,28 @@ function Editor({ id, saved }: { id: string; saved: Saved | null }) {
         Description
         <textarea name="description" rows={3} defaultValue={saved?.description} />
       </label>
+      <Field label="Size, for example 75 g" name="size" required={false} defaultValue={saved?.size} />
+      <label className="field">
+        Key ingredients
+        <textarea name="ingredients" rows={2} defaultValue={saved?.ingredients} />
+      </label>
+      <label className="field">
+        How to use
+        <textarea name="howToUse" rows={3} defaultValue={saved?.howToUse} />
+      </label>
       <fieldset className="row">
         <legend>Suits skin types</legend>
         {SKIN_TYPES.map((s) => <label key={s}><input type="checkbox" name="skin" value={s} defaultChecked={saved?.skinTypes.includes(s)} /> {s}</label>)}
       </fieldset>
       <label className="field">
-        Photo (JPG, PNG or WebP, under 3 MB)
+        Photo links, one per line (the first is the main photo)
+        <textarea rows={4} value={links} onChange={(e) => setLinks(e.target.value)} placeholder="https://res.cloudinary.com/…" />
+      </label>
+      <label className="field">
+        Or upload a photo (JPG, PNG or WebP, under 3 MB)
         <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => upload(e.target.files?.[0])} />
       </label>
-      {image && <img className="preview" src={image} alt="Current product" />}
+      <p className="row">{images.map((src) => <img key={src} className="preview" src={src} alt="" />)}</p>
       <h2>Sizes or shades</h2>
       {lines.map((l, i) => (
         <fieldset className="variant" key={l.id ?? i}>
@@ -88,6 +105,7 @@ function Editor({ id, saved }: { id: string; saved: Saved | null }) {
       ))}
       <p><button type="button" className="button ghost" onClick={() => setLines((all) => [...all, { ...blank, label: '' }])}>Add a size or shade</button></p>
       <label><input type="checkbox" name="active" defaultChecked={saved?.active ?? true} /> Show in the shop</label>
+      <label><input type="checkbox" name="featured" defaultChecked={saved?.featured} /> Show under Trending now</label>
       <Notice>{error}</Notice>
       <button className="button">Save product</button>
     </form>

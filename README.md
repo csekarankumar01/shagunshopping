@@ -1,6 +1,6 @@
 # ShagunShopping
 
-One system for a cosmetics shop's website and counter, sharing the same stock. A demonstration project: the products are invented.
+One system for a cosmetics shop's website and counter, sharing the same stock. A rebuild of [shagunshopping.com](https://shagunshopping.com): same look and catalogue, new design underneath.
 
 **The problem it solves:** the last unit must never be sold twice. In the load test, 500 buyers order 10 units at once; exactly 10 succeed (`npm run test:load`).
 
@@ -13,7 +13,7 @@ npm install
 cp .env.example .env
 npm run services:up     # Postgres (shagun_db, port 5433) and a test inbox
 npm run db:migrate
-npm run db:seed         # demo products and the owner account
+npm run db:seed         # the shop's catalogue and a local owner account
 npm run dev
 ```
 
@@ -28,7 +28,7 @@ npm run dev
 
 ## Try it end to end
 
-1. Browse, pick a shade, add to the cart without signing in.
+1. Browse and add to the cart without signing in.
 2. Check out, create an account, read the code in the test inbox.
 3. Pay online on the test payment page (or simulate a failure), or choose cash on delivery.
 4. In another browser, sign in as the owner: pack and ship the order.
@@ -52,4 +52,4 @@ npm run test:load         # after a build
 
 ## Not done
 
-Not deployed. Real Razorpay and Resend have not been exercised (no keys). No invoices with GST, coupons, reviews or courier integration.
+Not deployed. Product photos are links to Cloudinary and the brands' own sites; new uploads are stored on the server, not sent to Cloudinary. Product reviews from the old site are not rebuilt. Real Razorpay and Resend have not been exercised (no keys). No invoices with GST, coupons or courier integration.

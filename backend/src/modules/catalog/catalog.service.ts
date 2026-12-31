@@ -8,9 +8,9 @@ import { products, variants } from '../../database/schema/index.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 
 export type ProductQuery = {
-  q?: string; category?: string; brand?: string; skin?: string; sort?: 'new' | 'price_asc' | 'price_desc'; page: number;
+  q?: string; category?: string; brand?: string; skin?: string; sort?: 'new' | 'price_asc' | 'price_desc'; featured?: 'true'; page: number;
 };
-const PAGE = 24;
+const PAGE = 12;
 
 @Injectable()
 export class CatalogService {
@@ -23,9 +23,10 @@ export class CatalogService {
     return this.database.db;
   }
 
-  async list({ q, category, brand, skin, sort, page }: ProductQuery) {
+  async list({ q, category, brand, skin, sort, featured, page }: ProductQuery) {
     const text = sql`(${products.name} || ' ' || ${products.brand})`;
     const where: (SQL | undefined)[] = [eq(products.active, true)];
+    if (featured) where.push(eq(products.featured, true));
     if (category) where.push(eq(products.category, category));
     if (brand) where.push(eq(products.brand, brand));
     if (skin) where.push(sql`${skin} = any(${products.skinTypes})`);
@@ -48,7 +49,7 @@ export class CatalogService {
       const own = all.filter((v) => v.productId === p.id && v.active);
       const cheapest = [...own].sort((a, b) => a.price - b.price)[0];
       return {
-        id: p.id, slug: p.slug, name: p.name, brand: p.brand, category: p.category, image: p.image,
+        id: p.id, slug: p.slug, name: p.name, brand: p.brand, category: p.category, image: p.images[0] ?? null, size: p.size,
         price: cheapest?.price ?? 0, mrp: cheapest?.mrp ?? 0,
         shades: own.flatMap((v) => (v.shadeHex ? [v.shadeHex] : [])),
         variantId: own.length === 1 ? own[0]!.id : null,
@@ -95,7 +96,7 @@ export class CatalogService {
     if (!ids.length) return new Map<string, VariantDetail>();
     const rows = await tx.select({
       variantId: variants.id, label: variants.label, price: variants.price, mrp: variants.mrp,
-      name: products.name, brand: products.brand, slug: products.slug, image: products.image,
+      name: products.name, brand: products.brand, slug: products.slug, image: sql<string | null>`${products.images}[1]`,
       sellable: sql<boolean>`${variants.active} and ${products.active}`,
     }).from(variants).innerJoin(products, eq(products.id, variants.productId)).where(inArray(variants.id, ids));
     return new Map(rows.map((r) => [r.variantId, r]));

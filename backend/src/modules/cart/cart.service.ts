@@ -35,8 +35,12 @@ export class CartService {
       return [{ ...rest, qty: line.qty, available: stock.get(line.variantId)?.available ?? 0 }];
     });
     const itemsTotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const fee = deliveryFee(itemsTotal, this.config);
-    return { items, itemsTotal, deliveryFee: fee, total: itemsTotal + fee, codAllowed: itemsTotal <= this.config.codLimit };
+    const fee = deliveryFee(itemsTotal, 'online', this.config);
+    const codFee = deliveryFee(itemsTotal, 'cod', this.config);
+    return {
+      items, itemsTotal, deliveryFee: fee, total: itemsTotal + fee,
+      codDeliveryFee: codFee, codTotal: itemsTotal + codFee, codAllowed: itemsTotal <= this.config.codLimit,
+    };
   }
 
   async get(userId: string) {

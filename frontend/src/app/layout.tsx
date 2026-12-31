@@ -1,14 +1,17 @@
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource/hind/400.css';
-import '@fontsource/hind/600.css';
+import '@fontsource-variable/archivo';
+import '@fontsource-variable/manrope';
 import './globals.css';
 import type { ReactNode } from 'react';
+import { BottomNav } from '../components/bottom-nav';
+import { Footer } from '../components/footer';
 import { Header } from '../components/header';
+import { PageFrame } from '../components/page-frame';
 import { StoreProvider } from '../features/session/store';
 
 export const metadata = {
-  title: 'ShagunShopping',
-  description: 'Genuine cosmetics from a Meerut shop, below MRP.',
+  title: 'Shagun Shopping',
+  description: 'Genuine beauty, below MRP.',
+  icons: { icon: '/favicon.svg' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -17,13 +20,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <StoreProvider>
           <Header />
-          <main className="wrap">{children}</main>
-          <footer className="footer">
-            <div className="wrap">
-              <p>ShagunShopping, Meerut. A demonstration shop: the products are invented and no real money moves.</p>
-              <a href="/status">System status</a>
-            </div>
-          </footer>
+          <main><PageFrame>{children}</PageFrame></main>
+          <Footer />
+          <BottomNav />
         </StoreProvider>
       </body>
     </html>

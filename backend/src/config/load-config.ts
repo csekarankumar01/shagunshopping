@@ -10,7 +10,8 @@ const schema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   FRONTEND_ORIGIN: z.url({ protocol: /^https?$/ }),
   DELIVERY_FEE: paise(4900),
-  FREE_DELIVERY_ABOVE: paise(99900),
+  FREE_DELIVERY_ABOVE: paise(119900),
+  FREE_DELIVERY_ABOVE_COD: paise(149900),
   COD_LIMIT: paise(250000),
   RAZORPAY_KEY_ID: optional,
   RAZORPAY_KEY_SECRET: optional,
@@ -45,6 +46,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     frontendOrigin: v.FRONTEND_ORIGIN,
     deliveryFee: v.DELIVERY_FEE,
     freeDeliveryAbove: v.FREE_DELIVERY_ABOVE,
+    freeDeliveryAboveCod: v.FREE_DELIVERY_ABOVE_COD,
     codLimit: v.COD_LIMIT,
     razorpay,
     // Tests queue mail but never send it.

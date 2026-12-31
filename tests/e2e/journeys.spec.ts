@@ -21,13 +21,12 @@ async function fillAddress(page: Page) {
 test('a visitor fills a cart, signs up, pays, and the owner ships the order', async ({ page, browser, request }) => {
   const email = `asha${Date.now()}@example.com`;
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'New on the shelf' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trending now' })).toBeVisible();
   await page.goto('/shop?q=sunscren');
-  await page.getByRole('link', { name: 'Matte Sunscreen SPF 50' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Matte Sunscreen SPF 50' })).toBeVisible();
-  // The related products below have their own buttons; the first belongs to this page.
-  await page.getByRole('button', { name: 'Add to cart' }).first().click();
-  await expect(page.getByText('Added to your cart')).toBeVisible();
+  await page.getByRole('link', { name: 'Cover Up Dewy Sunscreen SPF 70' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cover Up Dewy Sunscreen SPF 70' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+  await expect(page.getByText('Added to bag')).toBeVisible();
 
   await page.getByRole('link', { name: /^Cart/ }).click();
   await page.getByRole('link', { name: 'Sign in to order' }).click();
@@ -50,7 +49,7 @@ test('a visitor fills a cart, signs up, pays, and the owner ships the order', as
   await shop.goto('/signin?next=/owner/orders');
   await shop.getByLabel('Email').fill('owner@shagun.local');
   await shop.getByLabel('Password').fill('owner-demo-123');
-  await shop.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await shop.getByRole('button', { name: 'Log in', exact: true }).click();
   const row = shop.getByRole('listitem').filter({ has: shop.getByText(number, { exact: true }) });
   await row.getByRole('button', { name: 'Mark packed' }).click();
   await expect(row.getByText('Packed')).toBeVisible();
@@ -64,9 +63,9 @@ test('the owner adds a product, sells it at the counter and sees stock fall', as
   await page.goto('/signin?next=/owner/products/new');
   await page.getByLabel('Email').fill('owner@shagun.local');
   await page.getByLabel('Password').fill('owner-demo-123');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Brand').fill('Test');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await page.getByLabel('Name', { exact: true }).fill(name);
+  await page.getByLabel('Brand', { exact: true }).fill('Test');
   await page.getByLabel('MRP (₹)').fill('100');
   await page.getByLabel('Our price (₹)').fill('90');
   await page.getByLabel('Stock now').fill('3');
@@ -84,7 +83,7 @@ test('the owner adds a product, sells it at the counter and sees stock fall', as
   await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('2 on the shelf');
 
   // Remove the test product from the shop window.
-  await page.getByRole('link', { name: 'Products' }).click();
+  await page.getByRole('link', { name: 'Products', exact: true }).click();
   await page.getByRole('link', { name }).click();
   await page.getByLabel('Show in the shop').uncheck();
   await page.getByRole('button', { name: 'Save product' }).click();
@@ -92,7 +91,7 @@ test('the owner adds a product, sells it at the counter and sees stock fall', as
 
 test('the pages fit a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  for (const path of ['/', '/shop', '/cart', '/signin']) {
+  for (const path of ['/', '/shop', '/cart', '/signin', '/about', '/policies']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

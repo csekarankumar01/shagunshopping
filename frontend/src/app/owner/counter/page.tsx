@@ -83,7 +83,7 @@ export default function Counter() {
           ))}
         </ul>
       </div>
-      <div className="bill">
+      <div className="card bill">
         <h2>This bill</h2>
         {bill.length === 0 && <p className="muted">Nothing added yet.</p>}
         <ul className="lines">

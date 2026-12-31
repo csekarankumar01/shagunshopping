@@ -176,4 +176,18 @@ describe('orders, payments and counter', () => {
     expect(reply.body).toMatchObject({ toPack: 1, onlineToday: 34900 });
     expect(reply.body.lowStock).toHaveLength(1);
   });
+
+  it('gives free delivery from 1199 rupees online but not yet on cash on delivery', async () => {
+    const variant = await t.product(owner, 9, { name: 'Twelve hundred' }, 120000);
+    const place = async (paymentMethod: string) => {
+      await customer.put('/api/v1/cart').send({ variantId: variant, qty: 1 }).expect(200);
+      const reply = await customer.post('/api/v1/orders')
+        .send({ address, paymentMethod, idempotencyKey: `delivery-${paymentMethod}` }).expect(201);
+      return reply.body.order;
+    };
+    expect((await customer.put('/api/v1/cart').send({ variantId: variant, qty: 1 })).body)
+      .toMatchObject({ deliveryFee: 0, total: 120000, codDeliveryFee: 4900, codTotal: 124900 });
+    expect(await place('online')).toMatchObject({ deliveryFee: 0, total: 120000 });
+    expect(await place('cod')).toMatchObject({ deliveryFee: 4900, total: 124900 });
+  });
 });

@@ -26,6 +26,8 @@ function Checkout() {
   if (!cart || !saved) return <Loading />;
   if (!cart.items.length) return <Empty title="Your cart is empty"><Link className="button" href="/shop">Browse the shop</Link></Empty>;
   const chosen = addressId ?? saved[0]?.id ?? 'new';
+  const delivery = method === 'cod' ? cart.codDeliveryFee : cart.deliveryFee;
+  const total = method === 'cod' ? cart.codTotal : cart.total;
 
   async function place(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,13 +87,13 @@ function Checkout() {
           <span><b>Cash on delivery</b>{!cart.codAllowed && ' is not available for an order this large'}</span>
         </label>
       </div>
-      <div className="bill">
+      <div className="card bill">
         <dl>
           {cart.items.map((i) => (
             <div key={i.variantId} className="bill-line"><dt>{i.qty} × {i.name}</dt><dd>{rupees(i.price * i.qty)}</dd></div>
           ))}
-          <dt>Delivery</dt><dd>{cart.deliveryFee ? rupees(cart.deliveryFee) : 'Free'}</dd>
-          <dt className="total">Total</dt><dd className="total">{rupees(cart.total)}</dd>
+          <dt>Delivery</dt><dd>{delivery ? rupees(delivery) : 'Free'}</dd>
+          <dt className="total">Total</dt><dd className="total">{rupees(total)}</dd>
         </dl>
         <Notice>{error}</Notice>
         <button className="button" disabled={busy}>{method === 'cod' ? 'Place order' : 'Continue to payment'}</button>

@@ -1,13 +1,14 @@
 'use client';
+import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { discount, rupees } from '../lib/money';
 import { useStore } from '../features/session/store';
 
-export function Price({ price, mrp }: { price: number; mrp: number }) {
+export function Price({ price, mrp, large }: { price: number; mrp: number; large?: boolean }) {
   const off = discount(price, mrp);
   return (
-    <span className="price">
+    <span className={large ? 'price large' : 'price'}>
       <strong>{rupees(price)}</strong>
       {off > 0 && (
         <>
@@ -28,14 +29,28 @@ export function Field({ label, ...input }: { label: string } & InputHTMLAttribut
   );
 }
 
+export function PasswordField({ label, ...input }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="password">
+      <Field label={label} {...input} type={shown ? 'text' : 'password'} />
+      <button type="button" aria-label={shown ? 'Hide characters' : 'Show characters'} aria-pressed={shown} onClick={() => setShown(!shown)}>
+        {shown ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  );
+}
+
 export const Notice = ({ children, tone = 'bad' }: { children: ReactNode; tone?: 'bad' | 'good' }) =>
   children ? <p className={`notice ${tone}`} role="alert">{children}</p> : null;
 
 export const Loading = () => <p className="muted pad">Loading…</p>;
 
+export const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>;
+
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="empty">
+    <div className="card empty">
       <h1>{title}</h1>
       {children}
     </div>

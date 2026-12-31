@@ -1,7 +1,7 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
-import { Field, Notice } from '../../components/ui';
+import { Field, Notice, PasswordField } from '../../components/ui';
 import { safeNext } from '../../features/session/safe-next';
 import { useStore } from '../../features/session/store';
 import type { User } from '../../features/types';
@@ -9,7 +9,7 @@ import { api, ApiError, errorText } from '../../lib/api';
 
 type Step = 'signin' | 'register' | 'verify' | 'forgot' | 'reset';
 const titles: Record<Step, string> = {
-  signin: 'Sign in', register: 'Create your account', verify: 'Check your email', forgot: 'Reset your password', reset: 'Choose a new password',
+  signin: 'Log in to Shagun Shopping', register: 'Create your Shagun Shopping account', verify: 'Check your email', forgot: 'Reset your password', reset: 'Choose a new password',
 };
 
 function SignIn() {
@@ -39,7 +39,7 @@ function SignIn() {
       if (step === 'register') { await api('/auth/register', 'POST', body); go('verify', 'We sent a 6-digit code to your email.'); }
       if (step === 'verify') await finish(await api('/auth/verify', 'POST', body));
       if (step === 'forgot') { await api('/auth/forgot', 'POST', body); go('reset', 'If that account exists, a code is on its way.'); }
-      if (step === 'reset') { await api('/auth/reset', 'POST', body); go('signin', 'Password changed. Sign in with the new one.'); }
+      if (step === 'reset') { await api('/auth/reset', 'POST', body); go('signin', 'Password changed. Log in with the new one.'); }
     } catch (error) {
       if (step === 'signin' && error instanceof ApiError && error.status === 403) setStep('verify');
       setMessage({ text: errorText(error), tone: 'bad' });
@@ -49,7 +49,8 @@ function SignIn() {
   }
 
   return (
-    <div className="narrow">
+    <div className="card auth">
+      <p className="eyebrow">{step === 'register' ? 'Join us' : 'Welcome'}</p>
       <h1>{titles[step]}</h1>
       <Notice tone={message?.tone}>{message?.text}</Notice>
       <form className="stack" onSubmit={submit} key={step}>
@@ -59,16 +60,15 @@ function SignIn() {
         )}
         {(step === 'verify' || step === 'reset') && <Field label="6-digit code" name="code" inputMode="numeric" pattern="\d{6}" autoComplete="one-time-code" />}
         {['signin', 'register', 'reset'].includes(step) && (
-          <Field
+          <PasswordField
             label={step === 'reset' ? 'New password' : 'Password'}
             name="password"
-            type="password"
             minLength={step === 'signin' ? 1 : 8}
             autoComplete={step === 'signin' ? 'current-password' : 'new-password'}
           />
         )}
         <button className="button" disabled={busy}>
-          {{ signin: 'Sign in', register: 'Create account', verify: 'Confirm', forgot: 'Send code', reset: 'Change password' }[step]}
+          {{ signin: 'Log in', register: 'Create account', verify: 'Confirm', forgot: 'Send code', reset: 'Change password' }[step]}
         </button>
       </form>
       <p className="row">
@@ -77,7 +77,7 @@ function SignIn() {
             <button className="link" onClick={() => go('register')}>Create an account</button>
             <button className="link" onClick={() => go('forgot')}>Forgot password?</button>
           </>
-        ) : <button className="link" onClick={() => go('signin')}>Back to sign in</button>}
+        ) : <button className="link" onClick={() => go('signin')}>Back to log in</button>}
       </p>
     </div>
   );

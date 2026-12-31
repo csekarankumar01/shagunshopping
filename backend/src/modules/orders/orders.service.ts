@@ -69,7 +69,8 @@ export class OrdersService {
       }
       const [order] = await tx.insert(orders).values({
         userId: user.id, status: cod ? 'placed' : 'pending_payment', paymentMethod: input.paymentMethod,
-        itemsTotal: view.itemsTotal, deliveryFee: view.deliveryFee, total: view.total,
+        itemsTotal: view.itemsTotal,
+        deliveryFee: cod ? view.codDeliveryFee : view.deliveryFee, total: cod ? view.codTotal : view.total,
         address: input.address, idempotencyKey: input.idempotencyKey,
         expiresAt: cod ? null : new Date(Date.now() + HOLD_MINUTES * 60_000),
       }).returning();

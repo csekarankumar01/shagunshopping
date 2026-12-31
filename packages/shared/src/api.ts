@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CATEGORIES = ['Face', 'Lips', 'Eyes', 'Hair', 'Body', 'Fragrance'] as const;
+export const CATEGORIES = ['Skincare', 'Haircare', 'Makeup', 'Body Care', 'Fragrance', 'Wellness'] as const;
 export const SKIN_TYPES = ['Oily', 'Dry', 'Combination', 'Sensitive', 'Normal'] as const;
 export const ORDER_STATUSES = [
   'pending_payment', 'placed', 'packed', 'shipped', 'delivered', 'cancelled', 'expired', 'returned',
@@ -56,9 +56,14 @@ export const productInputSchema = z.object({
   name: text('Name', 140),
   brand: text('Brand', 60),
   category: z.enum(CATEGORIES),
-  description: z.string().trim().max(2000).default(''),
+  description: z.string().trim().max(4000).default(''),
+  size: z.string().trim().max(40).default(''),
+  ingredients: z.string().trim().max(2000).default(''),
+  howToUse: z.string().trim().max(2000).default(''),
+  featured: z.boolean().default(false),
   skinTypes: z.array(z.enum(SKIN_TYPES)).default([]),
-  image: z.string().max(300).nullish(),
+  // Links to photos (Cloudinary, the brand's CDN) or files uploaded to this shop.
+  images: z.array(z.string().trim().max(600).regex(/^(https:\/\/|\/(?!\/))/, 'Photo links must start with https://')).max(8).default([]),
   active: z.boolean().default(true),
   variants: z.array(variantInputSchema).min(1).max(20),
 });

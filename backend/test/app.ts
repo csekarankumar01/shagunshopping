@@ -63,7 +63,7 @@ export async function startApp(overrides: [token: symbol, value: object][] = [])
     const reply = await asOwner
       .post('/api/v1/owner/products')
       .send({
-        name: 'Rose Face Wash', brand: 'Gulmohar', category: 'Face', skinTypes: ['Oily'],
+        name: 'Rose Face Wash', brand: 'Gulmohar', category: 'Skincare', skinTypes: ['Oily'],
         variants: [{ label: '100 ml', mrp: price + 5000, price, openingStock: stock }],
         ...over,
       })

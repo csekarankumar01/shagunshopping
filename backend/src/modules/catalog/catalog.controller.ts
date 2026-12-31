@@ -20,6 +20,7 @@ const text = z.string().trim().max(80).optional();
 const querySchema = z.object({
   q: text, category: text, brand: text, skin: text,
   sort: z.enum(['new', 'price_asc', 'price_desc']).optional(),
+  featured: z.literal('true').optional(),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 

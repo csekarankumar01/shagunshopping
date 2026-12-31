@@ -50,7 +50,11 @@ export const products = pgTable('products', {
   category: text('category').notNull(),
   description: text('description').notNull().default(''),
   skinTypes: text('skin_types').array().notNull().default(sql`'{}'::text[]`),
-  image: text('image'),
+  images: text('images').array().notNull().default(sql`'{}'::text[]`),
+  size: text('size').notNull().default(''),
+  ingredients: text('ingredients').notNull().default(''),
+  howToUse: text('how_to_use').notNull().default(''),
+  featured: boolean('featured').notNull().default(false),
   active: boolean('active').notNull().default(true),
   createdAt: createdAt(),
 }, (t) => [index('products_category_idx').on(t.category)]);
