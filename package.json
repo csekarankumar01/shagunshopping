@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "backend"
   ],
   "engines": {
     "node": ">=24"
@@ -14,7 +15,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
     "services:up": "docker compose -f infra/docker/compose.yaml up -d --wait",
-    "services:down": "docker compose -f infra/docker/compose.yaml down"
+    "services:down": "docker compose -f infra/docker/compose.yaml down",
+    "test:int": "npm run test:int --workspaces --if-present"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
