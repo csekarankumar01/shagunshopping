@@ -8,6 +8,13 @@
       "when": 1798740787553,
       "tag": "0000_enable_pg_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798742411134,
+      "tag": "0001_application_tables",
+      "breakpoints": true
     }
   ]
 }

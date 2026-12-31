@@ -1,0 +1,51 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { startApp, type Agent, type TestApp } from '../../../test/app.js';
+
+describe('catalog and stock', () => {
+  let t: TestApp;
+  let owner: Agent;
+  beforeAll(async () => (t = await startApp()));
+  beforeEach(async () => {
+    await t.reset();
+    owner = await t.owner();
+  });
+  afterAll(() => t.close());
+
+  const names = async (query: string) =>
+    (await t.agent().get(`/api/v1/products?${query}`).expect(200)).body.products.map((p: { name: string }) => p.name);
+
+  it('finds a product despite a typing mistake', async () => {
+    await t.product(owner, 5, { name: 'Sunscreen Gel' });
+    await t.product(owner, 5, { name: 'Lip Balm', category: 'Lips' });
+    expect(await names('q=sunscren')).toEqual(['Sunscreen Gel']);
+  });
+
+  it('filters by category and skin type, and hides inactive products', async () => {
+    await t.product(owner, 5, { name: 'Oily Wash' });
+    await t.product(owner, 5, { name: 'Dry Cream', skinTypes: ['Dry'] });
+    await t.product(owner, 5, { name: 'Old Stock', active: false });
+    expect(await names('category=Face&skin=Dry')).toEqual(['Dry Cream']);
+    expect(await names('')).not.toContain('Old Stock');
+  });
+
+  it('refuses a price above MRP', async () => {
+    await owner
+      .post('/api/v1/owner/products')
+      .send({ name: 'X', brand: 'Y', category: 'Face', variants: [{ label: 'One', mrp: 100, price: 200 }] })
+      .expect(400);
+  });
+
+  it('does not let an adjustment take stock below zero', async () => {
+    const variantId = await t.product(owner, 3);
+    await owner.post('/api/v1/owner/stock/adjust').send({ variantId, delta: -4 }).expect(409);
+    await owner.post('/api/v1/owner/stock/adjust').send({ variantId, delta: 2 }).expect(201);
+    expect(await t.stock(variantId)).toEqual({ onHand: 5, held: 0 });
+  });
+
+  it('accepts a real image upload and refuses a disguised file', async () => {
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    const reply = await owner.post('/api/v1/owner/uploads').attach('file', png, 'a.png').expect(201);
+    await t.agent().get(reply.body.url).expect(200);
+    await owner.post('/api/v1/owner/uploads').attach('file', Buffer.from('<script>'), 'b.png').expect(400);
+  });
+});

@@ -8,7 +8,7 @@ import { loadEnvFile } from './config/load-env-file.js';
 import { configureApp } from './configure-app.js';
 
 loadEnvFile();
-const app = await NestFactory.create(AppModule, { bufferLogs: true, abortOnError: false });
+const app = await NestFactory.create(AppModule, { bufferLogs: true, abortOnError: false, rawBody: true });
 const config = app.get<AppConfig>(APP_CONFIG);
 app.useLogger(app.get(Logger));
 configureApp(app, config);

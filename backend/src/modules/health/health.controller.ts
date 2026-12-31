@@ -1,6 +1,7 @@
 import type { Health } from '@shagun/shared';
 import { Controller, Get, Inject, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { Public } from '../../common/access.js';
 import type { Database } from '../../database/database.js';
 import { DATABASE } from '../../database/database.module.js';
 
@@ -8,6 +9,7 @@ import { DATABASE } from '../../database/database.module.js';
 export class HealthController {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
+  @Public()
   @Get()
   async check(@Res({ passthrough: true }) response: Response): Promise<Health> {
     if (await this.database.ping()) return { status: 'ok', database: 'up' };

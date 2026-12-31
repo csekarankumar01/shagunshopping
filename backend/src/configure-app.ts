@@ -6,6 +6,8 @@ import type { AppConfig } from './config/load-config.js';
 /** Shared by main.ts and the tests, so tests exercise the real HTTP setup. */
 export function configureApp(app: INestApplication, config: AppConfig): void {
   app.setGlobalPrefix('api/v1');
+  // The website forwards requests from this machine, so trust its client address.
+  app.getHttpAdapter().getInstance().set('trust proxy', 'loopback');
   app.enableCors({ origin: [config.frontendOrigin], credentials: true });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.enableShutdownHooks();
