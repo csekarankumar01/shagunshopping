@@ -1,3 +1,3 @@
 # common
 
-Code every module needs: error handling, logging, access checks. No business rules.
+Code every module needs: error handling and request ids. No business rules.
