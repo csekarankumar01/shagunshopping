@@ -38,6 +38,8 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
 
 ## Next
+- **Test site is live (2027-01-01):** https://shagunshopping-dkt6.vercel.app (Vercel, root `frontend`), API https://shagun-api-33ql.onrender.com (Render blueprint, deploys on push to `main`), Neon `shagun-db`. GitHub variable `API_URL` and the Razorpay test webhook are set.
+- Now: owner tests the test site. Before moving the domain: live Razorpay keys and webhook, real stock counts, `FRONTEND_ORIGIN` to the domain. Old server and old webhook stay for rollback.
 - Neon database `shagun-db` (Singapore, free, made through Vercel) exists and is empty. Background work rests when idle so the free compute allowance lasts; keep-awake and host checks use `/api/v1/health/live`.
 - **Launch on shagunshopping.com** (owner asked 2027-01-01): spec in `docs/superpowers/specs`, steps in `docs/guides/deploy.md`. GitHub `main` replaced with this code on 2027-01-01, after the owner turned off Vercel and Render auto-deploy for the old site. Old code backed up at `~/Desktop/shagunshopping-old-site-backup.bundle`. Keep the old site and its database untouched for rollback.
 - Push `main` only when the owner says.
