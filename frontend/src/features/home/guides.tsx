@@ -11,7 +11,7 @@ export function Guides() {
       <div className="rail-head">
         <div>
           <h2>Editorial guides &amp; rituals</h2>
-          <p className="muted">Beauty insights, seasonal regimens and Ayurvedic rituals from the Shagun editorial team.</p>
+          <p className="muted">Beauty insights, seasonal regimens and Ayurvedic rituals from the Shagun counter.</p>
         </div>
       </div>
       <div className="guides">

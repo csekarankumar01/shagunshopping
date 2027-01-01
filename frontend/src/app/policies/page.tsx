@@ -7,7 +7,7 @@ const sections: [string, string[]][] = [
   ]],
   ['Payments', [
     'Pay online via UPI, debit/credit cards, netbanking and wallets, processed securely by Razorpay. We never see or store your card or UPI details.',
-    'Cash on Delivery is available on orders up to ₹2,500 — no extra COD charges, you pay just the order total. Please keep the exact amount ready — our delivery partners collect payment at your door.',
+    'Cash on Delivery is available on orders up to ₹2,500 — there is no cash handling fee, though free delivery starts at a higher amount than when you pay online (see below). Please keep the exact amount ready — our delivery partners collect payment at your door.',
   ]],
   ['Shipping & delivery', [
     'Orders are packed at our Meerut store and dispatched within 1–2 working days. Delivery typically takes 2–7 days depending on your location. Orders within Meerut city usually arrive the same or next day.',

@@ -17,11 +17,11 @@ export const banners: Slide[] = [
 
 export const guides = [
   {
-    topic: 'Skincare', author: 'Shagun Editorial Team', minutes: 4, image: photo('photo-1570172619644-dfd03ed5d881', 800),
+    topic: 'Skincare', author: 'Shagun Shopping', minutes: 4, image: photo('photo-1570172619644-dfd03ed5d881', 800),
     title: 'The 5-Step Morning Skincare Ritual for Indian Weather',
     summary: 'How to protect against humidity and UV damage while maintaining natural hydration all day.',
     body: [
-      'Indian weather presents unique challenges for skincare: intense UV indices, tropical humidity, and urban pollution. Follow this 5-step morning protocol recommended by our in-house dermatologists:',
+      'Indian weather presents unique challenges for skincare: intense UV indices, tropical humidity, and urban pollution. Try this 5-step morning routine:',
       '1. Gentle Sulphate-Free Cleanser: Wash away overnight sebum without stripping natural ceramides.',
       '2. Hydrating Rose & Botanical Mist: Replenish essential moisture and prep skin for serums.',
       '3. 10% Vitamin C + Ferulic Acid Serum: Shields against oxidation, pollution, and brightens pigmentation.',
@@ -30,20 +30,20 @@ export const guides = [
     ],
   },
   {
-    topic: 'Haircare', author: 'Dr. Ananya Sharma, Ayurvedic Expert', minutes: 5, image: photo('photo-1527799820374-dcf8d9d4a388', 800),
+    topic: 'Haircare', author: 'Shagun Shopping', minutes: 5, image: photo('photo-1527799820374-dcf8d9d4a388', 800),
     title: 'Ayurvedic Hair Oiling: The Ancient Secret for Strong Roots',
-    summary: 'Why weekly scalp massage with cold-pressed rosemary and bhringraj stimulates thicker, glossier hair.',
+    summary: 'How a weekly scalp massage with rosemary and bhringraj fits into your hair care.',
     body: [
       'Known as Shiro Abhyanga, traditional hair oiling is much more than deep conditioning—it is a therapy that relaxes the nervous system and promotes cellular nourishment to hair follicles.',
       'Key Botanicals:',
-      '• Bhringraj: Revered in Ayurveda as the king of hair for arresting premature greying and hair thinning.',
-      '• Cold-Pressed Rosemary Oil: Clinically shown to rival minoxidil for stimulating micro-circulation and root density.',
+      '• Bhringraj: Known in Ayurveda as the king of hair, and a traditional favourite in hair oils.',
+      '• Cold-Pressed Rosemary Oil: A popular, fresh-smelling oil for scalp massage. Dilute it in a carrier oil.',
       '• Sweet Almond & Amla: Packed with natural Vitamin E and tannins that smooth frizz and seal hair cuticles.',
       'Ritual: Warm 2-3 tablespoons of oil. Massage scalp with circular fingertips for 10 minutes. Leave on for 45 minutes before rinsing with a sulphate-free cleanser.',
     ],
   },
   {
-    topic: 'Wellness', author: 'Kavita Mehta, Beauty Editor', minutes: 3, image: photo('photo-1540555700478-4be289fbecef', 800),
+    topic: 'Wellness', author: 'Shagun Shopping', minutes: 3, image: photo('photo-1540555700478-4be289fbecef', 800),
     title: 'The Festive Glow Guide: Pre-Party Skin Prep in 30 Minutes',
     summary: 'Quick exfoliation and Kumkumadi facial oil pressing techniques to unlock all-night radiant skin.',
     body: [
