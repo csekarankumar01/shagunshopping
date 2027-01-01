@@ -9,6 +9,13 @@ import { DATABASE } from '../../database/database.module.js';
 export class HealthController {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
+  /** For the host and the keep-awake job, which ask often: the database is left to rest. */
+  @Public()
+  @Get('live')
+  live() {
+    return { status: 'ok' };
+  }
+
   @Public()
   @Get()
   async check(@Res({ passthrough: true }) response: Response): Promise<Health> {

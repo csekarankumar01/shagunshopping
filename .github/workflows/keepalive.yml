@@ -13,7 +13,7 @@ jobs:
     if: vars.API_URL != ''
     runs-on: ubuntu-latest
     steps:
-      - run: curl --fail --silent --show-error --max-time 90 "$API_URL/api/v1/health"
+      - run: curl --fail --silent --show-error --max-time 90 "$API_URL/api/v1/health/live"
         env:
           API_URL: ${{ vars.API_URL }}
 

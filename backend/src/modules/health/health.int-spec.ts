@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { testDatabaseUrl } from '../../../test/test-database.js';
 import { AppModule } from '../../app.module.js';
 import { loadConfig } from '../../config/load-config.js';
@@ -51,6 +51,15 @@ describe('GET /api/v1/health', () => {
 });
 
 describe('GET /api/v1/health with the database down', () => {
+  it('still says the server itself is up, without asking the database', async () => {
+    const ping = vi.fn(async () => false);
+    const app = await start({ ping, close: async () => {} });
+    const reply = await request(app.getHttpServer()).get('/api/v1/health/live');
+    await app.close();
+    expect(reply.status).toBe(200);
+    expect(ping).not.toHaveBeenCalled();
+  });
+
   it('answers 503', async () => {
     const app = await start({ ping: async () => false, close: async () => {} });
     const reply = await request(app.getHttpServer()).get('/api/v1/health');

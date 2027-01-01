@@ -2,7 +2,7 @@ import {
   BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Address, OrderStatus } from '@shagun/shared';
-import { and, asc, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, lt, sql, or } from 'drizzle-orm';
 import type { SessionUser } from '../../common/access.js';
 import { APP_CONFIG } from '../../config/config.module.js';
 import type { AppConfig } from '../../config/load-config.js';
@@ -175,6 +175,13 @@ export class OrdersService {
       await this.inventory.release(tx, id);
       await tx.update(orders).set({ status: 'expired' }).where(eq(orders.id, id));
     });
+  }
+
+  /** Whether any order still needs the background work. */
+  async hasPending() {
+    const [order] = await this.db.select({ id: orders.id }).from(orders)
+      .where(or(eq(orders.status, 'pending_payment'), eq(orders.paymentStatus, 'refund_pending'))).limit(1);
+    return !!order;
   }
 
   async expireDue() {

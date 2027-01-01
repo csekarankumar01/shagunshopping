@@ -21,6 +21,14 @@ export class NotificationsService {
     await tx.insert(outbox).values({ recipient, subject, body });
   }
 
+  /** Whether any email is still to be tried. */
+  async hasPending() {
+    if (this.config.mail.transport === 'none') return false;
+    const [mail] = await this.database.db.select({ id: outbox.id }).from(outbox)
+      .where(and(isNull(outbox.sentAt), lt(outbox.attempts, 5))).limit(1);
+    return !!mail;
+  }
+
   async deliver() {
     if (this.config.mail.transport === 'none') return;
     await this.database.db.transaction(async (tx) => {

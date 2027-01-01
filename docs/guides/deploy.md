@@ -35,5 +35,6 @@ Sign up, pay, cancel, refund; owner packs and ships; upload a photo; bill a coun
 **To go back:** move the two domains to the old project. Orders taken on the new site stay in Neon.
 
 ## Limits of free plans
+- Neon's free database rests when unused. The API is built to let it: point monitors at `/api/v1/health/live`, not `/api/v1/health`, which queries the database.
 - Render gives a monthly allowance of free hours. Keeping both the old and new API awake may exceed it; check the dashboard, and stop the old keep-awake job after the switch.
 - Without a reverse proxy that sets the visitor's address, sign-in is limited per email and overall, not per visitor.
