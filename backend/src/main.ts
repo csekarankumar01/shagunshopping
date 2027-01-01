@@ -12,5 +12,4 @@ const app = await NestFactory.create(AppModule, { bufferLogs: true, abortOnError
 const config = app.get<AppConfig>(APP_CONFIG);
 app.useLogger(app.get(Logger));
 configureApp(app, config);
-// Local only for now; a deployment will need to listen on all addresses.
-await app.listen(config.port, '127.0.0.1');
+await app.listen(config.port, config.host);

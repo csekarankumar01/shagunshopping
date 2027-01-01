@@ -1,6 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import {
   BadRequestException, Controller, Get, Inject, NotFoundException, Param, ParseUUIDPipe, Post, Put, Res,
   UploadedFile, UseInterceptors,
@@ -15,6 +12,7 @@ import { APP_CONFIG } from '../../config/config.module.js';
 import type { AppConfig } from '../../config/load-config.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { CatalogService, type ProductQuery } from './catalog.service.js';
+import { savePhoto } from './photo-store.js';
 
 const text = z.string().trim().max(80).optional();
 const querySchema = z.object({
@@ -89,10 +87,7 @@ export class OwnerCatalogController {
   async upload(@UploadedFile() file?: { buffer: Buffer }) {
     const extension = file && imageType(file.buffer);
     if (!file || !extension) throw new BadRequestException('Choose a JPG, PNG or WebP image under 3 MB');
-    const name = `${randomUUID()}.${extension}`;
-    await mkdir(this.config.uploadDir, { recursive: true });
-    await writeFile(join(this.config.uploadDir, name), file.buffer);
-    return { url: `/api/v1/uploads/${name}` };
+    return { url: await savePhoto(this.config, file.buffer, extension) };
   }
 }
 

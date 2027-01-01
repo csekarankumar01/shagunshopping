@@ -1,0 +1,23 @@
+# Render reads this to create the API service. Secrets are typed into Render, never kept here.
+services:
+  - type: web
+    name: shagun-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build -w @shagun/shared -w @shagun/backend
+    # Migrations and first set-up run before each start; both do nothing when already done.
+    startCommand: node backend/dist/database/setup.js && node backend/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: DATABASE_URL, sync: false }
+      - { key: FRONTEND_ORIGIN, sync: false }
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: CLOUDINARY_URL, sync: false }
+      - { key: OWNER_EMAIL, sync: false }
+      - { key: OWNER_PASSWORD, sync: false }

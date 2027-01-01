@@ -10,6 +10,8 @@ import { IdentityService } from './identity.service.js';
 
 export const sessionToken = (request: Request) => /(?:^|;\s*)sid=([\w-]+)/.exec(request.headers.cookie ?? '')?.[1];
 
+const PRIVATE = /^(::1|f[cd]|(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))/;
+
 @Injectable()
 export class AccessGuard implements CanActivate {
   private readonly attempts = new Map<string, { count: number; resets: number }>();
@@ -53,8 +55,8 @@ export class AccessGuard implements CanActivate {
       [`${action} everyone`, 300],
     ];
     if (email) limits.push([`${action} email ${email}`, 10]);
-    // The website forwards from this machine without the visitor's address: all visitors would share one allowance.
-    if (ip && !/^(::1|(::ffff:)?127\.)/.test(ip)) limits.push([`${action} ip ${ip}`, 30]);
+    // A private address is the website or the host forwarding, not a visitor: all visitors would share one allowance.
+    if (ip && !PRIVATE.test(ip)) limits.push([`${action} ip ${ip}`, 30]);
 
     const now = Date.now();
     const current = (key: string) => {

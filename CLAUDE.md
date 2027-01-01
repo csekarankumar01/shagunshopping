@@ -7,7 +7,7 @@ Rebuild of shagunshopping.com (a family cosmetics shop in Meerut) as a GitHub an
 ## Working rules
 - Test first. Clear module folders and names. Everything through the API. No stored procedures. Postgres in Docker with migrations.
 - Show how a UI change will look before building it, when asked.
-- Never merge into `main` or push unless told. Never change the live site. The old project (`~/Desktop/Karan's MainProject`) is read-only reference.
+- Never merge into `main` or push unless told. The live site changes only as part of the launch, with the owner's go-ahead. The old project (`~/Desktop/Karan's MainProject`) is read-only reference.
 - Only touch the containers `shagun_db` and `shagun_mail`. Secrets go in `.env`, added by the owner.
 - No invented reviews, coupons or claims on the site.
 
@@ -22,11 +22,12 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 ## Branches (each builds on the one above)
 | Branch | Holds |
 |---|---|
-| `main` | **current**: everything below, merged 2027-01-01, not pushed |
+| `main` | everything below, merged 2027-01-01, not pushed |
 | `foundation` | project setup and CI |
 | `app` | full shop, styled like the current live site |
 | `ui-immersive` | bonkerscorner.com-style UI |
 | `review-fixes` | full review and fixes, merged |
+| `launch` | deploy work, merged into `main`; on GitHub as branch `new-site` |
 
 ## Done (as of 2027-01-01)
 - Accounts, catalogue, stock, cart, orders, test/Razorpay payments, owner panel, counter billing, email outbox.
@@ -37,6 +38,7 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
 
 ## Next
+- **Launch on shagunshopping.com** (owner asked 2027-01-01): spec in `docs/superpowers/specs`, steps in `docs/guides/deploy.md`. Goes into the existing GitHub repository (owner's choice). Replace its `main` only after the owner disconnects Vercel and Render auto-deploy. Old code backed up at `~/Desktop/shagunshopping-old-site-backup.bundle`. Keep the old site and its database untouched for rollback.
 - Push `main` only when the owner says.
 - `.env` now has the old shop's Razorpay **test** keys and Resend key (real email). Owner received a real sign-up email (2027-01-01). Razorpay test checkout paid in the browser too.
 - **On hold:** making the design different from Bonkers Corner (ideas discussed: shop by concern, routine builder, bill-style bag, wine/gold colours). UI stays as is for now.

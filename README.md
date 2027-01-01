@@ -54,4 +54,4 @@ npm run test:load         # after a build
 
 ## Not done
 
-Not deployed. Product photos are links to Cloudinary and the brands' own sites; new uploads are stored on the server, not sent to Cloudinary. Product reviews from the old site are not rebuilt. Real Razorpay and Resend have not been exercised (no keys). No invoices with GST, coupons or courier integration.
+Not deployed yet; see [the deploy guide](docs/guides/deploy.md). Product photos are links to Cloudinary and the brands' own sites; new uploads go to Cloudinary when `CLOUDINARY_URL` is set, otherwise to the server's disk. Product reviews from the old site are not rebuilt. Real Razorpay and Resend have not been exercised (no keys). No invoices with GST, coupons or courier integration.

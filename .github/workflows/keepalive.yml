@@ -1,0 +1,24 @@
+name: Keep the API awake
+# Free hosting sleeps when idle, which would stop the timer that frees stock and sends email.
+# Set the repository variable API_URL to switch this on.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --max-time 90 "$API_URL/api/v1/health"
+        env:
+          API_URL: ${{ vars.API_URL }}
+
+  # Until the new shop takes over the domain, the old server must stay awake too. Remove after the switch.
+  ping-old-shop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --silent --show-error --max-time 90 https://shagunshopping.onrender.com/api/health
