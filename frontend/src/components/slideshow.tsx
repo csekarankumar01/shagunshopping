@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Photo } from './photo';
 
-export type Slide = { image: string; eyebrow: string; title: string; href: string; action: string; product?: boolean; /** The picture sits beside the words, not behind them. */ framed?: boolean; /** Short reasons to buy, shown on wider screens. */ points?: string[] };
+export type Slide = { image: string; eyebrow: string; title: string; href: string; action: string; product?: boolean };
 type Props = { slides: Slide[]; label: string; lead?: boolean };
 
 /** Full-width banners that change by themselves until paused. `lead` marks the page's main banner. */
@@ -38,7 +38,7 @@ export function Slideshow({ slides, label, lead }: Props) {
       {slides.map((s, i) => {
         const Title = lead && i === 0 ? 'h1' : 'h2';
         return (
-          <div key={s.title} className={`slide${s.product ? ' product-slide' : ''}${s.framed ? ' framed-slide' : ''}${i === at ? ' on' : ''}`} inert={i !== at}>
+          <div key={s.title} className={`slide${s.product ? ' product-slide' : ''}${i === at ? ' on' : ''}`} inert={i !== at}>
             {s.product && <Photo className="backdrop" src={s.image} width={200} name="" />}
             {s.product ? <Photo className="slide-photo" src={s.image} width={1100} name={s.title} />
               : <img className="slide-photo" src={s.image} alt="" fetchPriority={lead && i === 0 ? 'high' : 'auto'} />}
@@ -46,7 +46,6 @@ export function Slideshow({ slides, label, lead }: Props) {
               <p className="slide-eyebrow">{s.eyebrow}</p>
               <Title>{s.title}</Title>
               <Link href={s.href} className="button white">{s.action}</Link>
-              {s.points && <ul className="slide-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>}
             </div>
           </div>
         );
