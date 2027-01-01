@@ -26,6 +26,8 @@ npm run dev
 
 **Demo owner:** `owner@shagun.local` / `owner-demo-123` (local demo data only).
 
+**With real keys in `.env`:** `RAZORPAY_*` replaces the test payment page with Razorpay checkout, and `RESEND_API_KEY` sends codes to real addresses instead of the test inbox. Tests ignore both.
+
 ## Try it end to end
 
 1. Browse and add to the cart without signing in.

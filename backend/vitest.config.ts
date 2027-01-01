@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config';
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
+// Tests never use real payment or email accounts, whatever .env holds.
+for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'RESEND_API_KEY']) process.env[name] = '';
 
 export default defineConfig({
   // SWC emits the decorator metadata NestJS needs for dependency injection.

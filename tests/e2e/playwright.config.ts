@@ -14,7 +14,11 @@ export default defineConfig({
   // Postgres must already be running.
   webServer: {
     command: 'npm run db:migrate && npm run db:seed && npm run dev',
-    env: { ...(process.env as Record<string, string>), DATABASE_URL: testDatabaseUrl() },
+    // Empty keys win over .env: browser tests use the test payment page and the local inbox, never real accounts.
+    env: {
+      ...(process.env as Record<string, string>), DATABASE_URL: testDatabaseUrl(),
+      RAZORPAY_KEY_ID: '', RAZORPAY_KEY_SECRET: '', RAZORPAY_WEBHOOK_SECRET: '', RESEND_API_KEY: '',
+    },
     cwd: fileURLToPath(new URL('../..', import.meta.url)),
     // Through the website to the API, so both are ready.
     url: 'http://localhost:3000/api/v1/health',

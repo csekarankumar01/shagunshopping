@@ -13,7 +13,7 @@ const url = process.env.TEST_DATABASE_URL;
 if (!url || !new URL(url).pathname.endsWith('_test')) throw new Error('TEST_DATABASE_URL must name a *_test database');
 
 const api = spawn('node', ['backend/dist/main.js'], {
-  env: { ...process.env, NODE_ENV: 'test', PORT: String(PORT), DATABASE_URL: url },
+  env: { ...process.env, NODE_ENV: 'test', PORT: String(PORT), DATABASE_URL: url, RAZORPAY_KEY_ID: '', RESEND_API_KEY: '' },
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 const client = new pg.Client({ connectionString: url });
