@@ -23,6 +23,10 @@ describe('sign-in limits behind the website', () => {
     for (let i = 0; i < 40; i++) await post('login', `visitor${i}@example.com`).expect(401);
   });
 
+  it('does not treat a hosting proxy as one visitor', async () => {
+    for (let i = 0; i < 40; i++) await post('register', `p${i}@example.com`, '10.201.3.4').expect(400);
+  });
+
   it('still limits one known client address', async () => {
     for (let i = 0; i < 30; i++) await post('forgot', `a${i}@example.com`, '203.0.113.9').expect(200);
     await post('forgot', 'a30@example.com', '203.0.113.9').expect(429);

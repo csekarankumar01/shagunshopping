@@ -20,6 +20,8 @@ const schema = z.object({
   MAIL_FROM: z.string().default('ShagunShopping <hello@shagunshopping.local>'),
   SMTP_HOST: z.string().default('127.0.0.1'),
   SMTP_PORT: z.coerce.number().int().default(1025),
+  // cloudinary://key:secret@cloud, as Cloudinary shows it.
+  CLOUDINARY_URL: optional.pipe(z.string().regex(/^cloudinary:\/\/[^:@/]+:[^:@/]+@[\w-]+$/, 'Not a Cloudinary address').optional()),
   RATE_LIMIT: z.enum(['on', 'off']).optional(),
   UPLOAD_DIR: z.string().default(fileURLToPath(new URL('../../uploads', import.meta.url))),
 });
@@ -38,10 +40,18 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     v.RAZORPAY_KEY_ID && v.RAZORPAY_KEY_SECRET
       ? { keyId: v.RAZORPAY_KEY_ID, keySecret: v.RAZORPAY_KEY_SECRET, webhookSecret: v.RAZORPAY_WEBHOOK_SECRET }
       : null;
-  if (v.NODE_ENV === 'production' && !razorpay) throw new Error('Invalid settings. RAZORPAY_KEY_ID: required in production');
+  const production = v.NODE_ENV === 'production';
+  // Without these a live shop would take free orders, lose sign-in codes or lose photos.
+  const missing = [
+    !razorpay && 'RAZORPAY_KEY_ID', !v.RESEND_API_KEY && 'RESEND_API_KEY', !v.CLOUDINARY_URL && 'CLOUDINARY_URL',
+  ].filter(Boolean);
+  if (production && missing.length) throw new Error(`Invalid settings. Required in production: ${missing.join(', ')}`);
+  const cloud = v.CLOUDINARY_URL ? new URL(v.CLOUDINARY_URL) : null;
   return {
     nodeEnv: v.NODE_ENV,
     port: v.PORT,
+    // A host reaches the app over its network; on a laptop nothing else should.
+    host: production ? '0.0.0.0' : '127.0.0.1',
     databaseUrl: v.DATABASE_URL,
     frontendOrigin: v.FRONTEND_ORIGIN,
     deliveryFee: v.DELIVERY_FEE,
@@ -58,6 +68,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
       smtpPort: v.SMTP_PORT,
     },
     uploadDir: v.UPLOAD_DIR,
+    cloudinary: cloud ? { cloud: cloud.hostname, key: cloud.username, secret: cloud.password } : null,
     // Off in tests unless asked for, so they can sign in as often as they need.
     rateLimit: v.NODE_ENV === 'production' || (v.RATE_LIMIT ?? (v.NODE_ENV === 'test' ? 'off' : 'on')) === 'on',
   };
