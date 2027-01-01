@@ -38,6 +38,7 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
 
 ## Next
+- **LIVE on https://www.shagunshopping.com since 2027-01-01** (Vercel project `shagunshopping-dkt6`; apex redirects to www). Checked after the move: pages, products, sign-in origin. Still to do: live Razorpay keys and webhook (test keys now, so "paid online" orders carry no money), real stock counts, a full test order, then remove the `ping-old-shop` job and old services. Rollback: move the domains back to Vercel project `shagunshopping`.
 - 2027-01-01: new tab icon (red square, white block S) chosen by the owner. Domain move in progress: Render `FRONTEND_ORIGIN` is already https://www.shagunshopping.com; Razorpay is still on test keys.
 - Sign-up code screen has "Resend code", limited by the API to 3 per email per hour. Watch: the e2e filter-drawer journey failed once on 2027-01-01 and passed on rerun.
 - **Test site is live (2027-01-01):** https://shagunshopping-dkt6.vercel.app (Vercel, root `frontend`), API https://shagun-api-33ql.onrender.com (Render blueprint, deploys on push to `main`), Neon `shagun-db`. GitHub variable `API_URL` and the Razorpay test webhook are set.
