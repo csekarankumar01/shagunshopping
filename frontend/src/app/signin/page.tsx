@@ -31,6 +31,19 @@ function SignIn() {
     router.push(next);
   };
 
+  async function resend() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api('/auth/resend', 'POST', { email });
+      setMessage({ text: 'We sent a new code. The old one no longer works.', tone: 'good' });
+    } catch (error) {
+      setMessage({ text: errorText(error), tone: 'bad' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
@@ -84,6 +97,7 @@ function SignIn() {
               <button className="link" onClick={() => go('forgot')}>Forgot password?</button>
             </>
           ) : <button className="link" onClick={() => go('signin')}>Back to log in</button>}
+          {step === 'verify' && <button className="link" onClick={resend} disabled={busy}>Resend code</button>}
         </p>
       </div>
     </div>

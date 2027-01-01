@@ -50,11 +50,14 @@ export class AccessGuard implements CanActivate {
   private countAttempt(action: string, request: Request) {
     const email = String((request.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase().slice(0, 254);
     const ip = request.ip ?? '';
-    const limits: [key: string, most: number][] = [
+    const limits: [key: string, most: number, minutes?: number, refusal?: string][] = [
       // Holds when client addresses are faked or unknown.
       [`${action} everyone`, 300],
     ];
-    if (email) limits.push([`${action} email ${email}`, 10]);
+    // Each resend is a real email to someone, so it has its own, tighter allowance.
+    if (email && action === 'resend') {
+      limits.push([`resend email ${email}`, 3, 60, 'You can ask for 3 codes an hour. Please try again later.']);
+    } else if (email) limits.push([`${action} email ${email}`, 10]);
     // A private address is the website or the host forwarding, not a visitor: all visitors would share one allowance.
     if (ip && !PRIVATE.test(ip)) limits.push([`${action} ip ${ip}`, 30]);
 
@@ -64,16 +67,15 @@ export class AccessGuard implements CanActivate {
       return entry && entry.resets >= now ? entry : undefined;
     };
     // Refused requests are not counted, so they cannot use up the shared allowance or grow the list.
-    if (limits.some(([key, most]) => (current(key)?.count ?? 0) >= most)) {
-      throw new HttpException('Too many attempts. Please try again in a few minutes.', 429);
-    }
+    const full = limits.find(([key, most]) => (current(key)?.count ?? 0) >= most);
+    if (full) throw new HttpException(full[3] ?? 'Too many attempts. Please try again in a few minutes.', 429);
     if (this.attempts.size > 5_000) {
       for (const [key, entry] of this.attempts) if (entry.resets < now) this.attempts.delete(key);
     }
-    for (const [key] of limits) {
+    for (const [key, , minutes = 15] of limits) {
       const entry = current(key);
       if (entry) entry.count++;
-      else this.attempts.set(key, { count: 1, resets: now + 15 * 60_000 });
+      else this.attempts.set(key, { count: 1, resets: now + minutes * 60_000 });
     }
   }
 }

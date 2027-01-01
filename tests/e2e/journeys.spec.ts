@@ -153,3 +153,24 @@ test('a session that ends mid-visit asks for sign-in instead of loading for ever
   await page.getByRole('link', { name: 'Profile' }).or(page.getByRole('link', { name: 'My account' })).first().click();
   await expect(page.getByRole('heading', { name: 'Please sign in' })).toBeVisible();
 });
+
+test('someone signing up can have the code sent again', async ({ page, request }) => {
+  const email = `again${Date.now()}@example.com`;
+  await page.goto('/signin');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Name').fill('Asha Verma');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('a-long-password');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  const first = await codeFor(request, email);
+  await page.getByRole('button', { name: 'Resend code' }).click();
+  await expect(page.getByText('We sent a new code')).toBeVisible();
+  let second = first;
+  await expect(async () => {
+    second = await codeFor(request, email);
+    expect(second).not.toBe(first);
+  }).toPass({ timeout: 20_000 });
+  await page.getByLabel('6-digit code').fill(second);
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page).not.toHaveURL(/signin/);
+});
