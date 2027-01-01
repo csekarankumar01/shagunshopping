@@ -47,7 +47,7 @@ Browser --> Website (Next.js) --> API (NestJS) --> Postgres
 A module changes only its own tables. Others go through its public service. Only **inventory** changes stock.
 
 ## 5. Data (high level)
-`users`, `addresses`, `products`, `variants`, `carts`, `cart_items`, `orders`, `order_items`, `stock_levels`, `stock_holds`, `stock_movements`, `payments`, `payment_events`, `counter_sales`, `counter_sale_items`.
+`users`, `addresses`, `products`, `variants`, `carts`, `cart_items`, `orders`, `order_items`, `stock_levels`, `stock_holds`, `stock_movements`, `counter_sales`, `counter_sale_items`, `outbox`. Payment details are kept on the order.
 
 - Stock is per variant: `on_hand` and `held`. Available is `on_hand - held`.
 - A database rule keeps `0 <= held <= on_hand`.
@@ -92,7 +92,7 @@ Payment status is tracked separately from order status.
 |---|---|
 | Payment gateway down | Online payment unavailable, hold released, COD still works |
 | Gateway message never arrives | **(P)** Worker asks the gateway before releasing a hold |
-| Email service down | Order succeeds; email is retried |
+| Email service down | Order succeeds; email is retried after 1, 4, 9 and 16 minutes |
 | Worker stops | Overdue holds are processed when it restarts |
 
 ## 10. Technical choices **(P)**
@@ -101,11 +101,13 @@ Payment status is tracked separately from order status.
 | Sign-in | Email and password, email code to verify, secure cookie sessions |
 | Owner account | Created by a setup script, never by public signup |
 | Database library | Drizzle (tables defined in TypeScript) |
-| Background jobs | Queue stored in Postgres (pg-boss), so no Redis |
+| Background jobs | Outbox table and a timer in the API, so no Redis ([0004](../decisions/0004-outbox-and-in-process-worker.md)) |
 | Search | Postgres text search with typo tolerance |
 | Local services | Docker: Postgres (`shagun_db`) and a test email inbox (`shagun_mail`) |
 | Images | Local folder behind an interface that cloud storage can replace |
 | API docs | OpenAPI, generated from the code |
+| Email delivery | Resend in UAT and production; the test inbox locally and in tests, chosen by a setting |
+| Language version | TypeScript 6.0, until the NestJS and lint tools support 7 |
 
 ## 11. Quality
 - **Security:** permission checked in the API on every request; input validated; rate limits on sign-in; gateway messages verified by signature.

@@ -17,6 +17,8 @@ shagunshopping/
 └── docs/                 product, hld, lld, decisions, guides
 ```
 
+`modules/health/` is technical rather than a business area: it reports whether the API and database are up.
+
 ## Inside an API module
 
 ```

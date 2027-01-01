@@ -1,0 +1,31 @@
+name: shagunshop
+
+services:
+  db:
+    image: postgres:17
+    container_name: shagun_db
+    environment:
+      POSTGRES_USER: shagun
+      POSTGRES_PASSWORD: shagun_local
+      POSTGRES_DB: shagun
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - shagun_db_data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1 so the check waits for the real server, not the temporary one used during setup
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U shagun -d shagun']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:latest
+    container_name: shagun_mail
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  shagun_db_data:

@@ -1,0 +1,53 @@
+# ShagunShopping
+
+Rebuild of shagunshopping.com (a family cosmetics shop in Meerut) as a GitHub and resume project. Website and counter share one stock.
+
+**Keep this file current:** after any piece of work or decision, update "Done", "Next" and "Open issues". Keep it short.
+
+## Working rules
+- Test first. Clear module folders and names. Everything through the API. No stored procedures. Postgres in Docker with migrations.
+- Show how a UI change will look before building it, when asked.
+- Never merge into `main` or push unless told. Never change the live site. The old project (`~/Desktop/Karan's MainProject`) is read-only reference.
+- Only touch the containers `shagun_db` and `shagun_mail`. Secrets go in `.env`, added by the owner.
+- No invented reviews, coupons or claims on the site.
+
+## Stack and layout
+Next.js (`frontend/`), NestJS + Drizzle + Postgres (`backend/`), shared zod types (`packages/shared/`), `tests/e2e`, `tests/load`, design docs in `docs/`.
+
+## Run and check
+`npm run services:up && npm run db:migrate && npm run db:seed && npm run dev`. Shop :3000, API :4000 (`/api/docs`), test inbox :8025, Postgres :5433. Local owner login is in `README.md`.
+
+Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (stop `dev` first), `test:load`. Don't run `test:int` and `test:e2e` together (same test database).
+
+## Branches (each builds on the one above)
+| Branch | Holds |
+|---|---|
+| `main` | **current**: everything below, merged 2027-01-01, not pushed |
+| `foundation` | project setup and CI |
+| `app` | full shop, styled like the current live site |
+| `ui-immersive` | bonkerscorner.com-style UI |
+| `review-fixes` | full review and fixes, merged |
+
+## Done (as of 2027-01-01)
+- Accounts, catalogue, stock, cart, orders, test/Razorpay payments, owner panel, counter billing, email outbox.
+- 55 real products from the live site, photos by link (Cloudinary, Amazon, Shopify, moxiebeauty.in).
+- Delivery ₹49, free from ₹1,199 online / ₹1,499 COD; COD up to ₹2,500.
+- Immersive UI: slideshow, mega menu, search, filter and bag drawers, phone layout.
+
+- Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
+
+## Next
+- Push `main` only when the owner says.
+- `.env` now has the old shop's Razorpay **test** keys and Resend key (real email). Owner received a real sign-up email (2027-01-01). Razorpay test checkout paid in the browser too.
+- **On hold:** making the design different from Bonkers Corner (ideas discussed: shop by concern, routine builder, bill-style bag, wine/gold colours). UI stays as is for now.
+- Later: fix minor UI bugs (no audit completed yet), UAT, deployment, live Razorpay keys.
+
+## Open issues
+- 4 Moxie products show no photo (browser blocks `moxiebeauty.in`); re-upload to Cloudinary.
+- Storefront photo says "Est. 2024"; site says since 2000.
+- Makeup, Fragrance, Wellness are empty but listed in menus.
+- Confirm the experts named in the home page guides are real.
+- Before going public: reverse proxy must set `X-Forwarded-For` (else no per-address sign-in limit); set `NODE_ENV=production`, Resend key, Razorpay webhook secret and auto-capture.
+- "No extra charge for cash" (home, policies) is wrong for ₹1,199–₹1,498 bags: COD pays ₹49 delivery, online is free.
+- Not built: product reviews, Cloudinary uploads, GST invoices, coupons, courier integration.
+- Live site (not this code) asks visitors for local-network permission: it calls `localhost:1337`.
