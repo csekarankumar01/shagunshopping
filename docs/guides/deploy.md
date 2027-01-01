@@ -5,7 +5,7 @@ Website on Vercel, API on Render, Postgres on Neon. Do it all on the test addres
 ## Accounts and secrets (owner)
 | Need | Where |
 |---|---|
-| A new GitHub repository (not the old site's) | github.com |
+| The shop's GitHub repository, after turning off the old site's auto-deploy in Vercel and Render | github.com |
 | Postgres database in Singapore; copy the direct connection string | neon.tech |
 | Cloudinary address `cloudinary://...` | cloudinary.com, dashboard |
 | Razorpay keys: test first, live at the switch | Razorpay dashboard |
@@ -17,7 +17,7 @@ New > Blueprint > choose the repository (`render.yaml`). Fill in:
 - `OWNER_EMAIL`, `OWNER_PASSWORD` (12 characters or more). Used once.
 
 ## 2. Website on Vercel
-New project from the repository, **Root Directory** `frontend`. Set `NEXT_PUBLIC_API_URL` to the Render address, then deploy. Put the resulting address into Render's `FRONTEND_ORIGIN`.
+New project from the repository (the old project stays as it is), **Root Directory** `frontend`. Set `NEXT_PUBLIC_API_URL` to the Render address, then deploy. Put the resulting address into Render's `FRONTEND_ORIGIN`.
 
 ## 3. Outside settings
 - GitHub repository variable `API_URL` = the Render address (keeps it awake).
