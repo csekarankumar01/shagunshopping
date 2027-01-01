@@ -27,7 +27,7 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 | `app` | full shop, styled like the current live site |
 | `ui-immersive` | bonkerscorner.com-style UI |
 | `review-fixes` | full review and fixes, merged |
-| `launch` | deploy work, merged into `main`; on GitHub as branch `new-site` |
+| `launch` | deploy work, merged into `main` and pushed |
 
 ## Done (as of 2027-01-01)
 - Accounts, catalogue, stock, cart, orders, test/Razorpay payments, owner panel, counter billing, email outbox.
@@ -38,7 +38,7 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
 
 ## Next
-- **Launch on shagunshopping.com** (owner asked 2027-01-01): spec in `docs/superpowers/specs`, steps in `docs/guides/deploy.md`. Goes into the existing GitHub repository (owner's choice). Replace its `main` only after the owner disconnects Vercel and Render auto-deploy. Old code backed up at `~/Desktop/shagunshopping-old-site-backup.bundle`. Keep the old site and its database untouched for rollback.
+- **Launch on shagunshopping.com** (owner asked 2027-01-01): spec in `docs/superpowers/specs`, steps in `docs/guides/deploy.md`. GitHub `main` replaced with this code on 2027-01-01, after the owner turned off Vercel and Render auto-deploy for the old site. Old code backed up at `~/Desktop/shagunshopping-old-site-backup.bundle`. Keep the old site and its database untouched for rollback.
 - Push `main` only when the owner says.
 - `.env` now has the old shop's Razorpay **test** keys and Resend key (real email). Owner received a real sign-up email (2027-01-01). Razorpay test checkout paid in the browser too.
 - **On hold:** making the design different from Bonkers Corner (ideas discussed: shop by concern, routine builder, bill-style bag, wine/gold colours). UI stays as is for now.
