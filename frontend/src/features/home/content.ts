@@ -11,7 +11,7 @@ export const photos: Record<string, string> = {
 export const STOREFRONT = '/shagun_storefront.jpg';
 
 export const banners: Slide[] = [
-  { image: STOREFRONT, eyebrow: "Meerut's beauty counter since 2000", title: 'Unleash your boldest self', href: '/shop?featured=true', action: 'Shop trending' },
+  { image: STOREFRONT, framed: true, eyebrow: "Meerut's beauty counter since 2000", title: 'Unleash your boldest self', href: '/shop?featured=true', action: 'Shop trending' },
   { image: photos['Body Care']!, eyebrow: 'Body care', title: 'Soft skin, every day', href: '/shop?category=Body%20Care', action: 'Shop body care' },
 ];
 

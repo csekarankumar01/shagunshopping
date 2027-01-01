@@ -188,6 +188,13 @@ a.nav-link:hover, .mega a:hover { text-decoration: underline; text-underline-off
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.3; filter: blur(30px) saturate(1.3); }
 .product-slide::after { background: linear-gradient(90deg, rgb(0 0 0 / .6), rgb(0 0 0 / .15) 60%); }
 .product-slide .slide-photo { inset: 0 0 0 auto; width: 50%; }
+.framed-slide { background: #24170f; }
+.framed-slide::after { display: none; }
+.framed-slide .slide-photo { inset: var(--header) 0 0 auto; width: 62%; height: calc(100% - var(--header)); object-position: 75% 0; scale: 1; }
+.framed-slide .slide-text { inset: var(--header) 62% 0 0; padding: 2rem var(--gutter); align-content: center; justify-items: start; text-align: left; }
+.framed-slide .slide-text h1 { font-size: clamp(2.25rem, 4.2vw, 4.75rem); }
+.slides:has(.framed-slide.on) .slide-controls { right: 62%; }
+img[src$='shagun_storefront.jpg'] { object-position: 75% 0; }
 .product-slide .slide-text { inset: 0 50% 0 0; padding: 2rem var(--gutter); align-content: center; justify-items: start; text-align: left; }
 .product-slide h2 { font-size: clamp(2rem, 4vw, 3.75rem); }
 
@@ -536,3 +543,10 @@ details form { margin-top: 1rem; }
 }
 @media print { .header, .footer, .bottom-nav, .no-print, .skip, dialog { display: none !important; } }
 @media (max-width: 360px) { .header .logo { font-size: .78rem; letter-spacing: .08em; margin-right: -.08em; } }
+@media (max-width: 48rem) {
+  /* Words first, then the whole photo underneath. */
+  .slides.lead:has(.framed-slide) { height: calc(var(--header) + 17rem + 86.4vw); max-height: none; }
+  .framed-slide .slide-photo { inset: auto 0 0; width: 100%; height: 86.4vw; }
+  .framed-slide .slide-text { inset: var(--header) 0 auto; height: 14.5rem; padding: 0 var(--gutter); align-content: center; justify-items: center; text-align: center; }
+  .slides:has(.framed-slide.on) .slide-controls { right: 0; bottom: calc(86.4vw + .25rem); }
+}
