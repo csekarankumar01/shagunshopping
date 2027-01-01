@@ -38,6 +38,8 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
 
 ## Next
+- 2027-01-01: home page: Skincare/Haircare photos are now crops of the owner's shelf photos (`frontend/public/shelf_*.jpg`), editorial guides section removed, as the owner asked. Pushed 2027-01-01.
+- 2027-01-01: catalogue growth is cosmetics only for now: Fixderma, Lotus, Pilgrim, Oshea first. Product lists and photo links from the brands' own sites are in `~/Desktop/shagunshopping-catalogue/` (`stock-list.html` to tick stocked items). Waiting for the owner's ticked list, then import. 84 items read off shelf photos were added to the LOCAL database only (`add-to-local.py` there), with made-up stock (2, shades 1) and MRP from brand sites. Not in `catalog.json` on purpose (live set-up ignores it once an owner exists). Owner asked to publish with stock 10: they run `go-live.py` there with the live owner login; check `added-to-live.txt` to see if done. Get distributor OK to use brand photos.
 - 2027-01-01: the owner asked to undo the real-photo banner (edits looked artificial) and to drop the slides. The earlier storefront image is back as a single full-width banner. A fresh photo of the tidied shop is the way to try again.
 - Header and footer logo is the one-line "SHAGUN SHOPPING" in Jost (owner's choice). The home banner now uses the owner's real shop photo (perspective-corrected, cropped to drop the neighbour's gate): words beside it on computers, above it on phones. Published 2027-01-01.
 - Module documentation written 2027-01-01 in `docs/modules/` (workflow.xlsx, per-module overview and feature files). Open findings from it: `outbox` subject keeps the code; production starts without `RAZORPAY_WEBHOOK_SECRET`; no new-order email to the owner; sign-up/sign-in can send more codes than the resend limit; upload test can reach real Cloudinary.
@@ -57,7 +59,6 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - 4 Moxie products show no photo (browser blocks `moxiebeauty.in`); re-upload to Cloudinary.
 - Storefront photo says "Est. 2024"; site says since 2000.
 - Makeup, Fragrance, Wellness are empty but listed in menus.
-- Confirm the experts named in the home page guides are real.
 - Before going public: reverse proxy must set `X-Forwarded-For` (else no per-address sign-in limit); set `NODE_ENV=production`, Resend key, Razorpay webhook secret and auto-capture.
 - "No extra charge for cash" (home, policies) is wrong for ₹1,199–₹1,498 bags: COD pays ₹49 delivery, online is free.
 - Not built: product reviews, Cloudinary uploads, GST invoices, coupons, courier integration.

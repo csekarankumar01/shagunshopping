@@ -125,9 +125,9 @@ a.nav-link:hover, .mega a:hover { text-decoration: underline; text-underline-off
 .drawer.top { --away: 0 -100%; bottom: auto; width: 100%; height: auto; max-height: 100dvh; }
 .drawer[open] { translate: 0 0; }
 @starting-style { .drawer[open] { translate: var(--away); } }
-.drawer::backdrop, .guide-dialog::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity var(--slide), overlay .4s allow-discrete, display .4s allow-discrete; }
-.drawer[open]::backdrop, .guide-dialog[open]::backdrop { opacity: 1; }
-@starting-style { .drawer[open]::backdrop, .guide-dialog[open]::backdrop { opacity: 0; } }
+.drawer::backdrop { background: rgb(0 0 0 / .55); opacity: 0; transition: opacity var(--slide), overlay .4s allow-discrete, display .4s allow-discrete; }
+.drawer[open]::backdrop { opacity: 1; }
+@starting-style { .drawer[open]::backdrop { opacity: 0; } }
 .drawer-panel { position: relative; display: flex; flex-direction: column; height: 100%; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem .75rem 1rem 1.25rem; border-bottom: 1px solid var(--line); color: var(--ink); }
 .drawer-head h2 { font-size: 1.25rem; margin: 0; }
@@ -232,18 +232,7 @@ a.nav-link:hover, .mega a:hover { text-decoration: underline; text-underline-off
 .story p { max-width: 34rem; margin: 0; font-size: 1.125rem; }
 .story ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; width: 100%; max-width: 36rem; margin: 0; padding: 0; list-style: none; }
 .story li { display: grid; justify-items: center; align-content: start; gap: .5rem; font-weight: 500; line-height: 1.2; text-transform: uppercase; font-size: .9375rem; }
-.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-.guide { display: grid; gap: .6rem; align-content: start; }
-.guide h3 { font-size: 1.5rem; margin: 0; }
-.guide-photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--grey); }
-.guide-photo img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s; }
-.guide:hover img { scale: 1.04; }
-.guide-photo span { position: absolute; top: .75rem; left: .75rem; }
-.guide-photo span, .save { padding: .2rem .6rem; border-radius: 5px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.guide-dialog { border: 0; border-radius: var(--radius); padding: 0; width: min(42rem, 100% - 2rem); max-height: 90dvh; color: var(--text); font-size: 1.0625rem; }
-.guide-dialog > div { padding: 2rem; }
-.guide-dialog img { width: calc(100% + 4rem); max-width: none; height: 14rem; margin: -2rem -2rem 1.5rem; object-fit: cover; }
-.guide-dialog .row { margin-top: 1.5rem; }
+.save { padding: .2rem .6rem; border-radius: 5px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-block: 5rem; padding-block: 0; list-style: none; text-align: center; }
 .trust li { display: grid; justify-items: center; align-content: start; gap: .5rem; }
 .trust svg { color: var(--ink); }
@@ -467,8 +456,6 @@ details form { margin-top: 1rem; }
   .buy-bar b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 500; }
   .buy-bar .button { flex: none; }
   .split { gap: 2rem; }
-  .guides { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 22rem); gap: 1.25rem; overflow-x: auto; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); scroll-snap-type: x proximity; scrollbar-width: none; }
-  .guide { scroll-snap-align: start; }
   .story { grid-template-columns: 1fr; }
   .story > img { min-height: 0; height: 22rem; }
   .story ul { grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
@@ -516,14 +503,12 @@ details form { margin-top: 1rem; }
   .search-results li a { grid-template-columns: 4.5rem 1fr; align-items: center; }
   .bill { padding: 1.25rem; }
   .bill > .delivery { margin: -1.25rem -1.25rem 1rem; padding: 1.25rem 1.25rem .25rem; }
-  .guide-dialog > div { padding: 1.25rem; }
-  .guide-dialog img { width: calc(100% + 2.5rem); height: 10rem; margin: -1.25rem -1.25rem 1.25rem; }
 }
 
 /* Sections rise gently into view, where the browser can tie that to scrolling. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .rail-head, .guide, .trust li, .story > div > * { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .rail-head, .trust li, .story > div > * { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
   }
 }

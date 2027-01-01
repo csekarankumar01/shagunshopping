@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Slideshow } from '../components/slideshow';
 import { ProductRail } from '../features/catalog/product-rail';
 import { banners, photos, STOREFRONT } from '../features/home/content';
-import { Guides } from '../features/home/guides';
 import { Reels } from '../features/home/reels';
 import { BRANDS, SHOP_NAME, SHOP_YEARS } from '../features/shop/shop-info';
 import { TrustRow } from '../features/shop/trust-row';
@@ -93,7 +92,6 @@ export default function Home() {
         </div>
       </section>
 
-      <Guides />
       <TrustRow />
     </>
   );
