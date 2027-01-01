@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Photo } from './photo';
 
-export type Slide = { image: string; eyebrow: string; title: string; href: string; action: string; product?: boolean; /** The picture sits beside the words, not behind them. */ framed?: boolean };
+export type Slide = { image: string; eyebrow: string; title: string; href: string; action: string; product?: boolean; /** The picture sits beside the words, not behind them. */ framed?: boolean; /** Short reasons to buy, shown on wider screens. */ points?: string[] };
 type Props = { slides: Slide[]; label: string; lead?: boolean };
 
 /** Full-width banners that change by themselves until paused. `lead` marks the page's main banner. */
@@ -46,6 +46,7 @@ export function Slideshow({ slides, label, lead }: Props) {
               <p className="slide-eyebrow">{s.eyebrow}</p>
               <Title>{s.title}</Title>
               <Link href={s.href} className="button white">{s.action}</Link>
+              {s.points && <ul className="slide-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>}
             </div>
           </div>
         );
