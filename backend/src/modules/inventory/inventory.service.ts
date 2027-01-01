@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Database, Tx } from '../../database/database.js';
 import { DATABASE } from '../../database/database.module.js';
 import { stockHolds, stockLevels, stockMovements } from '../../database/schema/index.js';
@@ -20,6 +20,16 @@ export class InventoryService {
   // A fixed order means two orders for the same items can never wait on each other.
   private sorted<T extends Line>(lines: T[]) {
     return [...lines].sort((a, b) => a.variantId.localeCompare(b.variantId));
+  }
+
+  /**
+   * Locks stock rows in the same fixed order. Call it first when one transaction both frees and claims stock,
+   * or two such transactions can each wait for a row the other has.
+   */
+  async lock(tx: Tx, variantIds: string[]) {
+    if (!variantIds.length) return;
+    await tx.select({ id: stockLevels.variantId }).from(stockLevels).where(inArray(stockLevels.variantId, variantIds))
+      .orderBy(asc(stockLevels.variantId)).for('no key update');
   }
 
   private async record(tx: Tx, variantId: string, change: number, reason: string, reference?: string) {
@@ -67,8 +77,10 @@ export class InventoryService {
       }).where(eq(stockLevels.variantId, hold.variantId));
       if (status === 'sold') await this.record(tx, hold.variantId, -hold.qty, 'Online sale', orderId);
     }
+    return holds.length;
   }
 
+  /** Sells what the order holds. Returns how many holds there were: none means they were freed earlier. */
   commit(tx: Tx, orderId: string) {
     return this.settle(tx, orderId, 'sold');
   }

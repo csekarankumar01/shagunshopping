@@ -25,7 +25,11 @@ export class NotificationsService {
     if (this.config.mail.transport === 'none') return;
     await this.database.db.transaction(async (tx) => {
       const due = await tx.select().from(outbox)
-        .where(and(isNull(outbox.sentAt), lt(outbox.attempts, 5)))
+        .where(and(
+          isNull(outbox.sentAt), lt(outbox.attempts, 5),
+          // Retries wait 1, 4, 9 and 16 minutes, so a short mail outage loses nothing.
+          sql`${outbox.createdAt} + ${outbox.attempts} * ${outbox.attempts} * interval '1 minute' <= now()`,
+        ))
         .orderBy(asc(outbox.id)).limit(10).for('update', { skipLocked: true });
       for (const mail of due) {
         try {

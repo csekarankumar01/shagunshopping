@@ -26,5 +26,8 @@ function describe(error: unknown): { statusCode: number; message: string | strin
   if (client?.expose && client.status && client.status < 500) {
     return { statusCode: client.status, message: client.message ?? 'Bad request' };
   }
+  // Postgres refuses the NUL character in text (22021) and in JSON (22P05).
+  const code = (error as { cause?: { code?: string } } | null)?.cause?.code;
+  if (code === '22021' || code === '22P05') return { statusCode: 400, message: 'The request has characters that are not allowed' };
   return { statusCode: 500, message: 'Internal server error' };
 }

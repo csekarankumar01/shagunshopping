@@ -14,9 +14,11 @@ const text = (label: string, max = 120) => z.string().trim().min(1, `${label} is
 
 export const registerSchema = z.object({ name: text('Name', 60), email, password });
 export const loginSchema = z.object({ email, password: z.string().min(1).max(100) });
-export const verifySchema = z.object({ email, code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code') });
+const code = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code');
+/** The password is asked again, so a code can only activate the account its reader signed up for. */
+export const verifySchema = z.object({ email, code, password: z.string().min(1).max(100) });
 export const emailSchema = z.object({ email });
-export const resetSchema = verifySchema.extend({ password });
+export const resetSchema = z.object({ email, code, password });
 
 export const addressSchema = z.object({
   fullName: text('Full name', 60),
@@ -46,7 +48,7 @@ export const variantInputSchema = z
     label: text('Label', 40),
     shadeHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullish(),
     barcode: z.string().trim().max(40).nullish(),
-    mrp: z.number().int().positive(),
+    mrp: z.number().int().positive().max(10_000_000), // paise: one lakh rupees
     price: z.number().int().positive(),
     openingStock: z.number().int().min(0).max(100000).optional(),
   })

@@ -37,5 +37,13 @@
     "typescript-eslint": "^8.0.0",
     "vitest": "^5.1.0",
     "concurrently": "^9.1.0"
+  },
+  "overrides": {
+    "@nestjs/cli": {
+      "minimatch": "^11.0.31"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }

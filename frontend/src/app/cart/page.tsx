@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Empty, Loading } from '../../components/ui';
+import { Empty, Loading, Notice } from '../../components/ui';
 import { CartLines, CheckoutLink } from '../../features/cart/cart-lines';
 import { DeliveryBar } from '../../features/cart/delivery-bar';
 import { useStore } from '../../features/session/store';
@@ -8,7 +8,8 @@ import { rupees } from '../../lib/money';
 
 export default function Cart() {
   const { cart, ready } = useStore();
-  if (!ready || !cart) return <Loading />;
+  if (!ready) return <Loading />;
+  if (!cart) return <Notice>Could not load your bag. Check your connection and reload the page.</Notice>;
   if (!cart.items.length) {
     return (
       <Empty title="Your bag is empty">

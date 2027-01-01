@@ -33,9 +33,19 @@ export default function Counter() {
   // A barcode scanner types the number and presses Enter.
   async function scan(event: FormEvent) {
     event.preventDefault();
-    const list = await api<Item[]>(`/owner/stock?q=${encodeURIComponent(query)}`);
-    const exact = list.find((i) => i.barcode === query) ?? (list.length === 1 ? list[0] : undefined);
-    if (exact) { add(exact); setQuery(''); }
+    const typed = query.trim();
+    if (!typed) return;
+    try {
+      const list = await api<Item[]>(`/owner/stock?q=${encodeURIComponent(typed)}`);
+      const exact = list.find((i) => i.barcode === typed) ?? (list.length === 1 ? list[0] : undefined);
+      if (!exact) return;
+      if (exact.available < 1) return setMessage({ text: `${exact.name} has no free stock`, tone: 'bad' });
+      add(exact);
+      // Keep whatever was scanned while this one was being looked up.
+      setQuery((now) => (now.trim() === typed ? '' : now));
+    } catch (e) {
+      setMessage({ text: errorText(e), tone: 'bad' });
+    }
   }
 
   async function sell() {

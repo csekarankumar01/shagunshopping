@@ -51,7 +51,8 @@ function Checkout() {
         idempotencyKey: key.current,
       });
       await refreshCart();
-      router.push(method === 'online' ? `/pay/${order.id}` : `/orders/${order.id}`);
+      // The order's own method: a resend after a lost reply returns the first order, whatever is selected now.
+      router.push(order.paymentMethod === 'online' ? `/pay/${order.id}` : `/orders/${order.id}`);
     } catch (e) {
       // If the reply was lost the order may exist, so only a definite refusal gets a new key.
       if (!(e instanceof ApiError) || e.status !== 0) key.current = crypto.randomUUID();

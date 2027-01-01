@@ -25,7 +25,8 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 | `main` | design docs and folders only |
 | `foundation` | project setup and CI |
 | `app` | full shop, styled like the current live site |
-| `ui-immersive` | **current**: bonkerscorner.com-style UI |
+| `ui-immersive` | bonkerscorner.com-style UI |
+| `review-fixes` | **current**: full review and fixes, not committed yet |
 
 ## Done (as of 2027-01-01)
 - Accounts, catalogue, stock, cart, orders, test/Razorpay payments, owner panel, counter billing, email outbox.
@@ -33,7 +34,10 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Delivery ₹49, free from ₹1,199 online / ₹1,499 COD; COD up to ₹2,500.
 - Immersive UI: slideshow, mega menu, search, filter and bag drawers, phone layout.
 
+- Review on `review-fixes` (2027-01-01): fixed account takeover via pre-registration, reset code usable to sign in, sign-in limit shared by all visitors, checkout deadlock, stock stuck while Razorpay is down, mail dropped after 15 s, endless "Loading…" after session expiry, NUL-byte 500s, security headers, build-tool advisories. All checks pass.
+
 ## Next
+- Owner to check and commit `review-fixes`.
 - **On hold:** making the design different from Bonkers Corner (ideas discussed: shop by concern, routine builder, bill-style bag, wine/gold colours). UI stays as is for now.
 - Owner to review `ui-immersive`, then decide on merging.
 - Later: fix minor UI bugs (no audit completed yet), UAT, deployment, real Razorpay and Resend keys.
@@ -43,6 +47,7 @@ Checks: `npm run lint`, `typecheck`, `build`, `test`, `test:int`, `test:e2e` (st
 - Storefront photo says "Est. 2024"; site says since 2000.
 - Makeup, Fragrance, Wellness are empty but listed in menus.
 - Confirm the experts named in the home page guides are real.
-- Sign-up lets someone pre-register another's unverified email; a reset code also works as a sign-in code; expired session can leave cart "Loading…"; unpaid holds wait if Razorpay is down. Fix before going public.
+- Before going public: reverse proxy must set `X-Forwarded-For` (else no per-address sign-in limit); set `NODE_ENV=production`, Resend key, Razorpay webhook secret and auto-capture.
+- "No extra charge for cash" (home, policies) is wrong for ₹1,199–₹1,498 bags: COD pays ₹49 delivery, online is free.
 - Not built: product reviews, Cloudinary uploads, GST invoices, coupons, courier integration.
 - Live site (not this code) asks visitors for local-network permission: it calls `localhost:1337`.

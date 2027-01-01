@@ -142,3 +142,14 @@ test('the pages fit a phone screen', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Your bag' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'full bag').toBeLessThanOrEqual(0);
 });
+
+test('a session that ends mid-visit asks for sign-in instead of loading for ever', async ({ page, context }) => {
+  await page.goto('/signin?next=/cart');
+  await page.getByLabel('Email').fill('owner@shagun.local');
+  await page.getByLabel('Password').fill('owner-demo-123');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page).toHaveURL(/:\d+\/cart$/);
+  await context.clearCookies();
+  await page.getByRole('link', { name: 'Profile' }).or(page.getByRole('link', { name: 'My account' })).first().click();
+  await expect(page.getByRole('heading', { name: 'Please sign in' })).toBeVisible();
+});

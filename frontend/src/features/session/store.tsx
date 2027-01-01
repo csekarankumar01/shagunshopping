@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { api } from '../../lib/api';
+import { api, SIGNED_OUT } from '../../lib/api';
 import { readGuestCart, withLine, writeGuestCart } from '../cart/guest-cart';
 import type { CartView, User } from '../types';
 
@@ -49,6 +49,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {})
       .finally(() => setReady(true));
+  }, [load]);
+
+  useEffect(() => {
+    const expired = () => {
+      setUser(null);
+      load(null).catch(() => {});
+    };
+    window.addEventListener(SIGNED_OUT, expired);
+    return () => window.removeEventListener(SIGNED_OUT, expired);
   }, [load]);
 
   const store: Store = {

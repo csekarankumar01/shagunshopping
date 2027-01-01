@@ -8,6 +8,12 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   app.setGlobalPrefix('api/v1');
   // The website forwards requests from this machine, so trust its client address.
   app.getHttpAdapter().getInstance().set('trust proxy', 'loopback');
+  const express = app.getHttpAdapter().getInstance();
+  express.disable('x-powered-by');
+  app.use((_request: unknown, response: { setHeader(name: string, value: string): void }, next: () => void) => {
+    response.setHeader('x-content-type-options', 'nosniff');
+    next();
+  });
   app.enableCors({ origin: [config.frontendOrigin], credentials: true });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.enableShutdownHooks();

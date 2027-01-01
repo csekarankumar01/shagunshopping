@@ -1,6 +1,6 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useState, type FormEvent } from 'react';
+import { Suspense, useRef, useState, type FormEvent } from 'react';
 import { Field, Notice, PasswordField } from '../../components/ui';
 import { STOREFRONT } from '../../features/home/content';
 import { safeNext } from '../../features/session/safe-next';
@@ -22,6 +22,8 @@ function SignIn() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<{ text: string; tone: 'good' | 'bad' } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Sent again with the emailed code, so the code activates only the password typed here.
+  const password = useRef('');
   const go = (to: Step, text?: string) => { setStep(to); setMessage(text ? { text, tone: 'good' } : null); };
 
   const finish = async ({ user }: { user: User }) => {
@@ -32,13 +34,14 @@ function SignIn() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    if (data.password) password.current = data.password;
     const body = { email, ...data };
     setBusy(true);
     setMessage(null);
     try {
       if (step === 'signin') await finish(await api('/auth/login', 'POST', body));
       if (step === 'register') { await api('/auth/register', 'POST', body); go('verify', 'We sent a 6-digit code to your email.'); }
-      if (step === 'verify') await finish(await api('/auth/verify', 'POST', body));
+      if (step === 'verify') await finish(await api('/auth/verify', 'POST', { ...body, password: password.current }));
       if (step === 'forgot') { await api('/auth/forgot', 'POST', body); go('reset', 'If that account exists, a code is on its way.'); }
       if (step === 'reset') { await api('/auth/reset', 'POST', body); go('signin', 'Password changed. Log in with the new one.'); }
     } catch (error) {

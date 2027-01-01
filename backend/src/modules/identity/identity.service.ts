@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import type { Address } from '@shagun/shared';
-import { and, desc, eq, gt, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import type { SessionUser } from '../../common/access.js';
 import type { Database } from '../../database/database.js';
 import { DATABASE } from '../../database/database.module.js';
@@ -10,6 +10,10 @@ import { hashPassword, newCode, newToken, passwordMatches, sha256 } from './secr
 
 export const SESSION_DAYS = 30;
 const badCode = () => new BadRequestException('That code is wrong or has expired');
+/** A code is good only for what it was sent for. */
+type Purpose = 'verify' | 'reset';
+const subjects: Record<Purpose, string> = { verify: 'Confirm your email', reset: 'Reset your password' };
+const codeHash = (purpose: Purpose, code: string) => sha256(`${purpose}:${code}`);
 
 @Injectable()
 export class IdentityService {
@@ -27,12 +31,12 @@ export class IdentityService {
     return user;
   }
 
-  private async sendCode(userId: string, email: string, purpose: string) {
+  private async sendCode(userId: string, email: string, purpose: Purpose) {
     const code = newCode();
     await this.db.update(users)
-      .set({ codeHash: sha256(code), codeExpiresAt: new Date(Date.now() + 10 * 60_000), codeAttempts: 0 })
+      .set({ codeHash: codeHash(purpose, code), codeExpiresAt: new Date(Date.now() + 10 * 60_000), codeAttempts: 0 })
       .where(eq(users.id, userId));
-    await this.notifications.queue(this.db, email, `${purpose}: ${code}`, `Your code is ${code}. It works for 10 minutes.`);
+    await this.notifications.queue(this.db, email, `${subjects[purpose]}: ${code}`, `Your code is ${code}. It works for 10 minutes.`);
   }
 
   async register({ name, email, password }: { name: string; email: string; password: string }) {
@@ -46,12 +50,14 @@ export class IdentityService {
     }
     const [user] = await this.db.insert(users).values({ name, email, passwordHash })
       // An unconfirmed account belongs to whoever can read the inbox, so the newest details win.
-      .onConflictDoUpdate({ target: users.email, set: { name, passwordHash } })
+      .onConflictDoUpdate({ target: users.email, set: { name, passwordHash }, setWhere: isNull(users.verifiedAt) })
       .returning();
-    await this.sendCode(user!.id, email, 'Confirm your email');
+    // No row means the account was confirmed a moment ago.
+    if (user) await this.sendCode(user.id, email, 'verify');
   }
 
-  private async useCode(email: string, code: string) {
+  /** Counts the attempt and returns the account if the code is right for this purpose. */
+  private async checkCode(email: string, code: string, purpose: Purpose) {
     const user = await this.find(email);
     if (!user) throw badCode();
     // Counting the attempt and checking the limit in one statement stops parallel guessing.
@@ -59,20 +65,32 @@ export class IdentityService {
       .set({ codeAttempts: sql`${users.codeAttempts} + 1` })
       .where(and(eq(users.id, user.id), lt(users.codeAttempts, 5), gt(users.codeExpiresAt, new Date())))
       .returning();
-    if (!counted || counted.codeHash !== sha256(code)) throw badCode();
-    await this.db.update(users)
-      .set({ codeHash: null, codeExpiresAt: null, verifiedAt: user.verifiedAt ?? new Date() })
-      .where(eq(users.id, user.id));
-    return user;
+    if (!counted || counted.codeHash !== codeHash(purpose, code)) throw badCode();
+    return counted;
   }
 
-  async verify(email: string, code: string) {
-    return this.startSession((await this.useCode(email, code)).id);
+  /** Spends the code, unless the account changed since it was checked. */
+  private async spendCode(user: typeof users.$inferSelect, change: { passwordHash?: string } = {}) {
+    const spent = await this.db.update(users)
+      .set({ ...change, codeHash: null, codeExpiresAt: null, verifiedAt: user.verifiedAt ?? new Date() })
+      .where(and(eq(users.id, user.id), eq(users.codeHash, user.codeHash!), eq(users.passwordHash, user.passwordHash)))
+      .returning();
+    if (!spent.length) throw badCode();
+  }
+
+  async verify(email: string, code: string, password: string) {
+    const user = await this.checkCode(email, code, 'verify');
+    // Someone else may have signed up with this email since, and chosen their own password.
+    if (!(await passwordMatches(password, user.passwordHash))) {
+      throw new BadRequestException('The password does not match this code. Sign up again to get a new one.');
+    }
+    await this.spendCode(user);
+    return this.startSession(user.id);
   }
 
   async resend(email: string) {
     const user = await this.find(email);
-    if (user && !user.verifiedAt) await this.sendCode(user.id, email, 'Confirm your email');
+    if (user && !user.verifiedAt) await this.sendCode(user.id, email, 'verify');
   }
 
   async login(email: string, password: string) {
@@ -81,7 +99,7 @@ export class IdentityService {
     const matches = user ? await passwordMatches(password, user.passwordHash) : !(await hashPassword(password));
     if (!user || !matches) throw new UnauthorizedException('Wrong email or password');
     if (!user.verifiedAt) {
-      await this.sendCode(user.id, email, 'Confirm your email');
+      await this.sendCode(user.id, email, 'verify');
       throw new ForbiddenException('Confirm your email first. We have sent you a new code.');
     }
     return this.startSession(user.id);
@@ -89,12 +107,12 @@ export class IdentityService {
 
   async forgot(email: string) {
     const user = await this.find(email);
-    if (user) await this.sendCode(user.id, email, 'Reset your password');
+    if (user) await this.sendCode(user.id, email, 'reset');
   }
 
   async reset(email: string, code: string, password: string) {
-    const user = await this.useCode(email, code);
-    await this.db.update(users).set({ passwordHash: await hashPassword(password) }).where(eq(users.id, user.id));
+    const user = await this.checkCode(email, code, 'reset');
+    await this.spendCode(user, { passwordHash: await hashPassword(password) });
     await this.db.delete(sessions).where(eq(sessions.userId, user.id));
   }
 

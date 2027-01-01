@@ -92,7 +92,7 @@ Payment status is tracked separately from order status.
 |---|---|
 | Payment gateway down | Online payment unavailable, hold released, COD still works |
 | Gateway message never arrives | **(P)** Worker asks the gateway before releasing a hold |
-| Email service down | Order succeeds; email is retried |
+| Email service down | Order succeeds; email is retried after 1, 4, 9 and 16 minutes |
 | Worker stops | Overdue holds are processed when it restarts |
 
 ## 10. Technical choices **(P)**

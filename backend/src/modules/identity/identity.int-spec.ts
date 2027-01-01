@@ -13,7 +13,7 @@ describe('identity', () => {
     const client = t.agent();
     await client.post('/api/v1/auth/register').send(account).expect(201);
     await client.post('/api/v1/auth/login').send(account).expect(403);
-    await client.post('/api/v1/auth/verify').send({ email: account.email, code: await t.latestCode(account.email) }).expect(200);
+    await client.post('/api/v1/auth/verify').send({ ...account, code: await t.latestCode(account.email) }).expect(200);
     const me = await client.get('/api/v1/auth/me').expect(200);
     expect(me.body.user).toMatchObject({ email: account.email, role: 'customer' });
     expect(JSON.stringify(me.body)).not.toContain('passwordHash');
@@ -24,8 +24,8 @@ describe('identity', () => {
     await client.post('/api/v1/auth/register').send(account).expect(201);
     const code = await t.latestCode(account.email);
     const wrong = code === '000000' ? '111111' : '000000';
-    for (let i = 0; i < 5; i++) await client.post('/api/v1/auth/verify').send({ email: account.email, code: wrong }).expect(400);
-    await client.post('/api/v1/auth/verify').send({ email: account.email, code }).expect(400);
+    for (let i = 0; i < 5; i++) await client.post('/api/v1/auth/verify').send({ ...account, code: wrong }).expect(400);
+    await client.post('/api/v1/auth/verify').send({ ...account, code }).expect(400);
   });
 
   it('does not reveal or change an existing account when registering again', async () => {

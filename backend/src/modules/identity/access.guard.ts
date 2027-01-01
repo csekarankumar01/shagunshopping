@@ -29,13 +29,7 @@ export class AccessGuard implements CanActivate {
     if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(request.method) && !this.ownOrigin(origin)) {
       throw new ForbiddenException('Request from another website refused');
     }
-    if (has('limited') && this.config.rateLimit) {
-      // Keyed by the handler, not the typed address. The email limit holds even if the client address is faked.
-      const action = context.getHandler().name;
-      const email = String((request.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase();
-      if (email) this.limit(`${action} email ${email}`, 10);
-      this.limit(`${action} ip ${request.ip}`, 30);
-    }
+    if (has('limited') && this.config.rateLimit) this.countAttempt(context.getHandler().name, request);
 
     const token = sessionToken(request);
     request.user = token ? await this.identity.sessionUser(token) : null;
@@ -50,14 +44,34 @@ export class AccessGuard implements CanActivate {
     return this.config.nodeEnv !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
   }
 
-  private limit(key: string, most: number) {
+  /** Keyed by the handler, not the typed address. */
+  private countAttempt(action: string, request: Request) {
+    const email = String((request.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase().slice(0, 254);
+    const ip = request.ip ?? '';
+    const limits: [key: string, most: number][] = [
+      // Holds when client addresses are faked or unknown.
+      [`${action} everyone`, 300],
+    ];
+    if (email) limits.push([`${action} email ${email}`, 10]);
+    // The website forwards from this machine without the visitor's address: all visitors would share one allowance.
+    if (ip && !/^(::1|(::ffff:)?127\.)/.test(ip)) limits.push([`${action} ip ${ip}`, 30]);
+
     const now = Date.now();
-    const entry = this.attempts.get(key);
-    if (!entry || entry.resets < now) {
-      if (this.attempts.size > 10_000) this.attempts.clear();
-      this.attempts.set(key, { count: 1, resets: now + 15 * 60_000 });
-    } else if (++entry.count > most) {
+    const current = (key: string) => {
+      const entry = this.attempts.get(key);
+      return entry && entry.resets >= now ? entry : undefined;
+    };
+    // Refused requests are not counted, so they cannot use up the shared allowance or grow the list.
+    if (limits.some(([key, most]) => (current(key)?.count ?? 0) >= most)) {
       throw new HttpException('Too many attempts. Please try again in a few minutes.', 429);
+    }
+    if (this.attempts.size > 5_000) {
+      for (const [key, entry] of this.attempts) if (entry.resets < now) this.attempts.delete(key);
+    }
+    for (const [key] of limits) {
+      const entry = current(key);
+      if (entry) entry.count++;
+      else this.attempts.set(key, { count: 1, resets: now + 15 * 60_000 });
     }
   }
 }

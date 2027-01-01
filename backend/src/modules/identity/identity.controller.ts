@@ -32,8 +32,8 @@ export class AuthController {
   }
 
   @Public() @RateLimited() @Post('verify') @HttpCode(200)
-  async verify(@ValidBody(verifySchema) body: { email: string; code: string }, @Res({ passthrough: true }) res: Response) {
-    return this.signIn(res, await this.identity.verify(body.email, body.code));
+  async verify(@ValidBody(verifySchema) body: { email: string; code: string; password: string }, @Res({ passthrough: true }) res: Response) {
+    return this.signIn(res, await this.identity.verify(body.email, body.code, body.password));
   }
 
   @Public() @RateLimited() @Post('resend') @HttpCode(200)

@@ -7,6 +7,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent when the server no longer recognises a session the page thought it had. */
+export const SIGNED_OUT = 'shagun:signed-out';
+
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const form = body instanceof FormData;
   const reply = await fetch(`/api/v1${path}`, {
@@ -19,6 +22,8 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   });
   const data = await reply.json().catch(() => null);
   if (!reply.ok) {
+    // Not for /auth: there 401 means a wrong password.
+    if (reply.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(SIGNED_OUT));
     const message = [data?.message ?? 'Something went wrong. Please try again.'].flat().join('. ');
     throw new ApiError(reply.status, message.replace(/(^|\. )[\w.]+: /g, '$1'));
   }

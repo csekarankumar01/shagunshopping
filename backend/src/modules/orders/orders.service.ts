@@ -15,6 +15,8 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from '../payments/payment-gateway.js';
 
 export const HOLD_MINUTES = 10;
+/** How long past expiry stock stays held while the gateway cannot say whether it was paid. */
+const OUTAGE_GRACE_MINUTES = 30;
 type Order = typeof orders.$inferSelect;
 type NewOrder = { address: Address; paymentMethod: 'online' | 'cod'; idempotencyKey: string };
 
@@ -52,12 +54,17 @@ export class OrdersService {
       // A new checkout replaces an unfinished one, so its held stock is free again.
       const unfinished = await tx.select({ id: orders.id }).from(orders)
         .where(and(eq(orders.userId, user.id), eq(orders.status, 'pending_payment'))).for('update');
+      const replaced = unfinished.length
+        ? await tx.select({ variantId: orderItems.variantId }).from(orderItems)
+          .where(inArray(orderItems.orderId, unfinished.map((o) => o.id)))
+        : [];
+      const lines = await this.cart.lines(user.id, tx);
+      await this.inventory.lock(tx, [...lines, ...replaced].map((l) => l.variantId));
       for (const old of unfinished) {
         await this.inventory.release(tx, old.id);
         await tx.update(orders).set({ status: 'expired' }).where(eq(orders.id, old.id));
       }
 
-      const lines = await this.cart.lines(user.id, tx);
       const view = await this.cart.view(lines, tx);
       if (!view.items.length) throw new BadRequestException('Your cart is empty');
       if (view.items.length !== lines.length) {
@@ -136,11 +143,11 @@ export class OrdersService {
       if (order.paymentStatus !== 'unpaid' || order.paymentMethod !== 'online') return;
       const items = await this.items(id, tx);
       let outcome: 'placed' | 'refund' = 'refund';
-      if (order.status === 'pending_payment') {
-        await this.inventory.commit(tx, id);
+      const waiting = order.status === 'pending_payment';
+      if (waiting && (await this.inventory.commit(tx, id))) {
         outcome = 'placed';
-      } else if (order.status === 'expired') {
-        // Late payment: sell it only if every item is still free.
+      } else if (waiting || order.status === 'expired') {
+        // Nothing is held any more: sell it only if every item is still free.
         try {
           await tx.transaction((inner) => this.inventory.take(inner, items, 'Online sale', id));
           outcome = 'placed';
@@ -154,7 +161,9 @@ export class OrdersService {
         await this.cart.remove(tx, order.userId, items.map((i) => i.variantId));
         await this.mail(tx, order, 'is placed', `We have received ${rupees(order.total)}.`);
       } else {
-        await tx.update(orders).set({ paymentStatus: 'refund_pending', gatewayPaymentId: paymentId }).where(eq(orders.id, id));
+        await tx.update(orders)
+          .set({ paymentStatus: 'refund_pending', gatewayPaymentId: paymentId, ...(waiting ? { status: 'expired' } : {}) })
+          .where(eq(orders.id, id));
         await this.mail(tx, order, 'could not be completed', `We are refunding ${rupees(order.total)}.`);
       }
     });
@@ -170,7 +179,9 @@ export class OrdersService {
 
   async expireDue() {
     const due = await this.db.select().from(orders)
-      .where(and(eq(orders.status, 'pending_payment'), lt(orders.expiresAt, new Date()))).limit(50);
+      .where(and(eq(orders.status, 'pending_payment'), lt(orders.expiresAt, new Date())))
+      // Shuffled, so orders the gateway keeps failing on cannot crowd out the rest.
+      .orderBy(sql`random()`).limit(50);
     for (const order of due) {
       try {
         // The payment message may have been lost, so ask before letting the stock go.
@@ -179,8 +190,16 @@ export class OrdersService {
         else await this.fail(order.id);
       } catch (error) {
         this.logger.warn(`Could not expire order ${order.number}: ${(error as Error).message}`);
+        // Stop keeping stock from other buyers. The order stays open, so a payment is still found later.
+        if (order.expiresAt! < new Date(Date.now() - OUTAGE_GRACE_MINUTES * 60_000)) await this.releaseHeld(order.id);
       }
     }
+  }
+
+  private releaseHeld(id: string) {
+    return this.withOrder(id, async (tx, order) => {
+      if (order.status === 'pending_payment') await this.inventory.release(tx, id);
+    });
   }
 
   async sendRefunds() {

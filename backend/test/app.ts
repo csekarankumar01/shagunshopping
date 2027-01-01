@@ -47,7 +47,7 @@ export async function startApp(overrides: [token: symbol, value: object][] = [])
   const customer = async (email = 'asha@example.com') => {
     const client = agent();
     await client.post('/api/v1/auth/register').send({ name: 'Asha', email, password: 'longenough' }).expect(201);
-    await client.post('/api/v1/auth/verify').send({ email, code: await latestCode(email) }).expect(200);
+    await client.post('/api/v1/auth/verify').send({ email, password: 'longenough', code: await latestCode(email) }).expect(200);
     return client;
   };
 
