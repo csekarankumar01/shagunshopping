@@ -1,4 +1,5 @@
 import '@fontsource-variable/archivo-narrow';
+import '@fontsource-variable/jost';
 import './globals.css';
 import type { ReactNode } from 'react';
 import { BottomNav } from '../components/bottom-nav';

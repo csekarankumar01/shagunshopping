@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo-narrow": "^6.0.2",
+    "@fontsource-variable/jost": "^6.0.2",
     "@shagun/shared": "^0.0.0",
     "lucide-react": "^1.98.0",
     "next": "^16.5.3",

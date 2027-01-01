@@ -73,7 +73,7 @@ export function Header() {
           <Link className="nav-link" href="/about">Our story</Link>
         </nav>
 
-        <Link href="/" className="logo" aria-label={SHOP_NAME}>Shagun<small>Shopping</small></Link>
+        <Link href="/" className="logo" aria-label={SHOP_NAME}><b>Shagun</b> Shopping</Link>
 
         <div className="header-tools">
           <button className="search-box" aria-label="Search" aria-haspopup="dialog" onClick={() => setOpen('search')}><span>Search…</span><Search size={20} /></button>

@@ -20,7 +20,7 @@ export const Footer = () => (
   <footer className="footer">
     <div className="wrap footer-columns">
       <div>
-        <p className="logo">Shagun<small>Shopping</small></p>
+        <p className="logo"><b>Shagun</b> Shopping</p>
         <p>{SHOP_YEARS} years of genuine beauty from our Meerut counter. Every product is sourced from authorised distributors and sold below MRP.</p>
       </div>
       <Column title="Shop">
